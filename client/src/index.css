@@ -1,0 +1,215 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap");
+
+@import "tailwindcss";
+
+@theme {
+  --font-body: "Outfit", sans-serif;
+  --font-display: "Syne", sans-serif;
+
+  --color-primary: #14B8A6;
+  --color-teal: #006B5F;
+  --color-lime: #BEFF6B;
+  --color-ink: #090A0B;
+  --color-page: #F5F6F8;
+  --color-mist: #EEF1F2;
+  --color-line: #D5D8DD;
+  --color-muted: #5C5F60;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  margin: 0;
+  background: #F5F6F8;
+  color: #090A0B;
+  font-family: "Outfit", sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.container-page {
+  width: min(100% - 2.5rem, 80rem);
+  margin-inline: auto;
+}
+
+.font-display {
+  font-family: "Syne", sans-serif;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #BEFF6B;
+  color: #090A0B;
+  padding: .45rem 1rem;
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+.section-title {
+  font-family: "Syne", sans-serif;
+  font-size: clamp(1.8rem, 4vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+
+.btn-dark,
+.btn-lime,
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  border-radius: 999px;
+  padding: .85rem 1.5rem;
+  font-size: .875rem;
+  font-weight: 700;
+  transition: .18s ease;
+}
+
+.btn-dark {
+  background: #090A0B;
+  color: white;
+}
+
+.btn-dark:hover {
+  background: #006B5F;
+  transform: translateY(-2px);
+}
+
+.btn-lime {
+  background: #BEFF6B;
+  color: #090A0B;
+}
+
+.btn-lime:hover {
+  background: #14B8A6;
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  border: 1px solid #D5D8DD;
+  background: white;
+  color: #090A0B;
+}
+
+.btn-outline:hover {
+  border-color: #006B5F;
+  color: #006B5F;
+}
+
+.form-control {
+  width: 100%;
+  margin-top: .45rem;
+  border: 1px solid #D5D8DD;
+  border-radius: 10px;
+  background: #F5F6F8;
+  padding: .8rem .9rem;
+  color: #090A0B;
+  outline: none;
+}
+
+.form-control:focus {
+  border-color: #14B8A6;
+  box-shadow: 0 0 0 2px #14B8A633;
+}
+
+.form-control:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.field-label {
+  display: block;
+  font-size: .8rem;
+  font-weight: 600;
+  color: #292d2e;
+}
+
+.footer-heading {
+  margin-bottom: .9rem;
+  font-family: "Syne", sans-serif;
+  font-weight: 700;
+}
+
+.footer-link {
+  display: block;
+  margin-top: .65rem;
+  color: #D1D5D7;
+  font-size: .875rem;
+}
+
+.footer-link:hover {
+  color: #BEFF6B;
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 18s linear infinite;
+}
+/* Premium Gray Animated Mouse Follower */
+
+.cursor-follower {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(105, 115, 125, 0.24) 0%,
+    rgba(160, 170, 180, 0.18) 35%,
+    rgba(210, 215, 220, 0.12) 65%,
+    transparent 100%
+  );
+
+  border: 1px solid rgba(120, 130, 140, 0.35);
+
+  box-shadow:
+    0 0 25px rgba(100, 110, 120, 0.18),
+    0 0 55px rgba(170, 180, 190, 0.15);
+
+  pointer-events: none;
+  z-index: 99999;
+
+  transform: translate(-50%, -50%);
+
+  transition:
+    left 0.15s ease-out,
+    top 0.15s ease-out;
+
+  backdrop-filter: blur(5px);
+}
+
+@media (max-width: 768px) {
+  .cursor-follower {
+    display: none;
+  }
+}
