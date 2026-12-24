@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap");
+/* @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"); */
 
 @import "tailwindcss";
 
@@ -15,6 +15,8 @@
   --color-line: #D5D8DD;
   --color-muted: #5C5F60;
 }
+
+/* GLOBAL STYLES */
 
 * {
   box-sizing: border-box;
@@ -44,14 +46,20 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* CONTAINER */
+
 .container-page {
   width: min(100% - 2.5rem, 80rem);
   margin-inline: auto;
 }
 
+/* FONTS */
+
 .font-display {
   font-family: "Syne", sans-serif;
 }
+
+/* PILL */
 
 .pill {
   display: inline-flex;
@@ -64,6 +72,8 @@ a {
   font-weight: 700;
 }
 
+/* SECTION TITLE */
+
 .section-title {
   font-family: "Syne", sans-serif;
   font-size: clamp(1.8rem, 4vw, 2.65rem);
@@ -71,6 +81,8 @@ a {
   line-height: 1.15;
   letter-spacing: -.04em;
 }
+
+/* BUTTONS */
 
 .btn-dark,
 .btn-lime,
@@ -117,6 +129,8 @@ a {
   color: #006B5F;
 }
 
+/* FORM CONTROLS */
+
 .form-control {
   width: 100%;
   margin-top: .45rem;
@@ -138,12 +152,16 @@ a {
   opacity: .55;
 }
 
+/* FIELD LABEL */
+
 .field-label {
   display: block;
   font-size: .8rem;
   font-weight: 600;
   color: #292d2e;
 }
+
+/* FOOTER */
 
 .footer-heading {
   margin-bottom: .9rem;
@@ -162,6 +180,8 @@ a {
   color: #BEFF6B;
 }
 
+/* ANIMATIONS */
+
 @keyframes spinSlow {
   to {
     transform: rotate(360deg);
@@ -171,45 +191,49 @@ a {
 .animate-spin-slow {
   animation: spinSlow 18s linear infinite;
 }
-/* Premium Gray Animated Mouse Follower */
+
+/* SMALL GRAY MOUSE FOLLOWER */
 
 .cursor-follower {
   position: fixed;
   top: 0;
   left: 0;
 
-  width: 120px;
-  height: 120px;
+  width: 18px;
+  height: 18px;
+
   border-radius: 50%;
 
-  background: radial-gradient(
-    circle,
-    rgba(105, 115, 125, 0.24) 0%,
-    rgba(160, 170, 180, 0.18) 35%,
-    rgba(210, 215, 220, 0.12) 65%,
-    transparent 100%
-  );
+  background: rgba(130, 135, 145, 0.25);
 
-  border: 1px solid rgba(120, 130, 140, 0.35);
-
-  box-shadow:
-    0 0 25px rgba(100, 110, 120, 0.18),
-    0 0 55px rgba(170, 180, 190, 0.15);
+  border: 1.5px solid #9299A3;
 
   pointer-events: none;
-  z-index: 99999;
+
+  z-index: 999999;
 
   transform: translate(-50%, -50%);
 
   transition:
-    left 0.15s ease-out,
-    top 0.15s ease-out;
-
-  backdrop-filter: blur(5px);
+    left 0.08s ease-out,
+    top 0.08s ease-out;
 }
+
+/* HIDE ON MOBILE */
 
 @media (max-width: 768px) {
   .cursor-follower {
     display: none;
+  }
+}
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(25px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }

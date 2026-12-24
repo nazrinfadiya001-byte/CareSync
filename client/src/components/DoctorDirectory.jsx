@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ChevronLeft,
@@ -9,268 +9,274 @@ import {
 
 import { doctors } from "../data";
 
-export default function DoctorDirectory() {
-  const carouselRef = useRef(null);
-  const dragRef = useRef(null);
+export default function DoctorDirectory({ compact = false }) {
+  const sliderRef = useRef(null);
+  const startX = useRef(0);
+  const startScroll = useRef(0);
+  const isDragging = useRef(false);
+  const preventClick = useRef(false);
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
 
-  // Find active card
-  const updateActiveCard = () => {
-    const carousel = carouselRef.current;
-    if (!carousel) return;
+  const cardWidth = 320;
+  const gap = 32;
+  const scrollAmount = cardWidth + gap;
 
-    const cards = [...carousel.children];
+  // Update active carousel dot
+  const updateActiveIndex = () => {
+    if (!sliderRef.current) return;
 
-    const center =
-      carousel.getBoundingClientRect().left +
-      carousel.clientWidth / 2;
+    const index = Math.round(
+      sliderRef.current.scrollLeft / scrollAmount
+    );
 
-    let closestIndex = 0;
-    let minDistance = Infinity;
-
-    cards.forEach((card, index) => {
-      const rect = card.getBoundingClientRect();
-      const cardCenter = rect.left + rect.width / 2;
-
-      const distance = Math.abs(center - cardCenter);
-
-      if (distance < minDistance) {
-        minDistance = distance;
-        closestIndex = index;
-      }
-    });
-
-    setActiveIndex(closestIndex);
+    setActiveIndex(
+      Math.min(index, doctors.length - 1)
+    );
   };
 
-  // Move to selected card
-  const goToCard = (index) => {
-    const carousel = carouselRef.current;
-
-    if (!carousel) return;
-
-    const card = carousel.children[index];
-
-    card.scrollIntoView({
+  // Scroll left
+  const scrollLeft = () => {
+    sliderRef.current?.scrollBy({
+      left: -scrollAmount,
       behavior: "smooth",
-      block: "nearest",
-      inline: "center",
     });
   };
 
-  // Previous
-  const previousCard = () => {
-    const index =
-      activeIndex === 0
-        ? doctors.length - 1
-        : activeIndex - 1;
-
-    goToCard(index);
+  // Scroll right
+  const scrollRight = () => {
+    sliderRef.current?.scrollBy({
+      left: scrollAmount,
+      behavior: "smooth",
+    });
   };
 
-  // Next
-  const nextCard = () => {
-    const index =
-      activeIndex === doctors.length - 1
-        ? 0
-        : activeIndex + 1;
-
-    goToCard(index);
+  // Navigate using dots
+  const goToSlide = (index) => {
+    sliderRef.current?.scrollTo({
+      left: index * scrollAmount,
+      behavior: "smooth",
+    });
   };
 
-  // Mouse drag
+  // Mouse drag functionality
   const handlePointerDown = (e) => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const slider = sliderRef.current;
 
-    if (e.target.closest("a, button")) return;
+    if (!slider || e.pointerType === "touch") return;
 
-    const carousel = carouselRef.current;
+    isDragging.current = false;
+    startX.current = e.clientX;
+    startScroll.current = slider.scrollLeft;
 
-    dragRef.current = {
-      startX: e.clientX,
-      scrollLeft: carousel.scrollLeft,
-      moved: false,
-    };
-
-    setIsDragging(true);
-
-    carousel.setPointerCapture(e.pointerId);
+    slider.dataset.dragging = "true";
   };
 
   const handlePointerMove = (e) => {
-    if (!dragRef.current) return;
+    const slider = sliderRef.current;
 
-    const carousel = carouselRef.current;
+    if (!slider || slider.dataset.dragging !== "true") return;
 
-    const distance = e.clientX - dragRef.current.startX;
+    const distance = e.clientX - startX.current;
 
     if (Math.abs(distance) > 5) {
-      dragRef.current.moved = true;
+      isDragging.current = true;
+      slider.scrollLeft = startScroll.current - distance;
     }
-
-    carousel.scrollLeft =
-      dragRef.current.scrollLeft - distance;
   };
 
   const handlePointerUp = () => {
-    if (!dragRef.current) return;
+    if (isDragging.current) {
+      preventClick.current = true;
 
-    dragRef.current = null;
-    setIsDragging(false);
-    updateActiveCard();
+      setTimeout(() => {
+        preventClick.current = false;
+      }, 100);
+    }
+
+    if (sliderRef.current) {
+      delete sliderRef.current.dataset.dragging;
+    }
+
+    isDragging.current = false;
   };
 
+  const handleClickCapture = (e) => {
+    if (preventClick.current) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
+  useEffect(() => {
+    const slider = sliderRef.current;
+
+    if (!slider) return;
+
+    slider.addEventListener("scroll", updateActiveIndex);
+
+    return () => {
+      slider.removeEventListener("scroll", updateActiveIndex);
+    };
+  }, []);
+
   return (
-    <section className="overflow-hidden bg-[#F3F7F3] py-20">
+    <section
+      className={`w-full overflow-hidden bg-[#F2F8F4] ${
+        compact ? "py-12 md:py-16" : "py-16 md:py-24"
+      }`}
+    >
+      <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-16">
 
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        {/* Section Heading */}
 
-        {/* HEADER */}
-        <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
 
           <div>
+            {!compact && (
+              <span className="mb-3 inline-block rounded-full bg-[#E4F5E9] px-4 py-2 text-sm font-semibold text-[#00846F]">
+                OUR SPECIALISTS
+              </span>
+            )}
 
-            <span className="text-sm font-bold uppercase tracking-[3px] text-[#087F6C]">
-              Meet Our Specialists
-            </span>
-
-            <h2 className="mt-4 text-3xl font-bold text-[#102719] sm:text-4xl">
-              Our Expert Doctors
+            <h2 className="text-3xl font-bold tracking-tight text-[#102719] md:text-4xl">
+              {compact
+                ? "Meet Our Doctors"
+                : "Meet Our Experienced Doctors"}
             </h2>
 
-            <p className="mt-4 max-w-xl text-gray-500">
-              Meet our experienced healthcare professionals
-              dedicated to providing you with the best care.
+            <p className="mt-3 max-w-xl text-sm leading-7 text-gray-500 md:text-base">
+              Meet our experienced healthcare professionals dedicated
+              to providing you with the best care.
             </p>
-
           </div>
 
           <Link
             to="/doctors"
-            className="flex items-center gap-2 font-semibold text-[#087F6C] transition hover:gap-3"
+            className="inline-flex items-center gap-2 font-semibold text-[#00846F] transition hover:text-[#006B5F]"
           >
             View All Doctors
-            <ArrowRight size={18} />
+            <ArrowRight size={19} />
           </Link>
 
         </div>
 
-        {/* CAROUSEL */}
+        {/* Doctor Carousel */}
+
         <div className="relative">
 
-          {/* LEFT BUTTON */}
+          {/* Left Arrow */}
+
           <button
-            onClick={previousCard}
-            aria-label="Previous doctor"
-            className="absolute -left-3 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#102719] shadow-lg transition hover:bg-[#C6F367] md:flex"
+            onClick={scrollLeft}
+            disabled={activeIndex === 0}
+            aria-label="Previous doctors"
+            className="absolute left-0 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-lg transition hover:bg-[#C6F367] disabled:opacity-50"
           >
-            <ChevronLeft size={25} />
+            <ChevronLeft size={25} className="text-[#102719]" />
           </button>
 
-          {/* RIGHT BUTTON */}
+          {/* Right Arrow */}
+
           <button
-            onClick={nextCard}
-            aria-label="Next doctor"
-            className="absolute -right-3 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#102719] shadow-lg transition hover:bg-[#C6F367] md:flex"
+            onClick={scrollRight}
+            disabled={activeIndex >= doctors.length - 1}
+            aria-label="Next doctors"
+            className="absolute right-0 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-lg transition hover:bg-[#C6F367] disabled:opacity-50"
           >
-            <ChevronRight size={25} />
+            <ChevronRight size={25} className="text-[#102719]" />
           </button>
 
-          {/* CARDS */}
+          {/* Slider */}
+
           <div
-            ref={carouselRef}
-            onScroll={updateActiveCard}
+            ref={sliderRef}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            className={`flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-[calc(50%-140px)] pb-8 pt-4 scrollbar-hide sm:px-[calc(50%-160px)] ${
-              isDragging
-                ? "cursor-grabbing select-none"
-                : "cursor-grab"
-            }`}
+            onPointerLeave={handlePointerUp}
+            onClickCapture={handleClickCapture}
+            className="flex gap-8 overflow-x-auto scroll-smooth snap-x snap-mandatory px-14 pb-5 pt-2 md:px-16"
             style={{
-              touchAction: "pan-x",
               scrollbarWidth: "none",
+              msOverflowStyle: "none",
+              cursor: "grab",
             }}
           >
 
-            {doctors.map((doctor, index) => (
-
-              <article
+            {doctors.map((doctor) => (
+              <div
                 key={doctor.id}
-                className={`w-[280px] flex-none snap-center overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-md transition-all duration-300 sm:w-[320px] ${
-                  activeIndex === index
-                    ? "scale-100 opacity-100 shadow-xl"
-                    : "scale-[0.94] opacity-70"
-                }`}
+                className="w-[280px] flex-shrink-0 snap-start overflow-hidden rounded-[26px] border border-gray-100 bg-white shadow-md transition duration-300 hover:-translate-y-2 hover:shadow-xl sm:w-[320px]"
               >
 
-                {/* IMAGE */}
-                <div className="relative h-[280px] overflow-hidden bg-[#EAF5EF]">
+                {/* Doctor Image */}
+
+                <div className="relative h-[260px] w-full overflow-hidden bg-[#EAF2EF] sm:h-[280px]">
 
                   <img
                     src={doctor.image}
                     alt={doctor.name}
                     draggable="false"
-                    className={`h-full w-full object-cover transition-transform duration-500 hover:scale-105 ${
-                      doctor.id === 3
-                        ? "object-[center_15%]"
-                        : "object-top"
-                    }`}
+                    className="h-full w-full object-cover object-top transition duration-500 hover:scale-105"
                   />
 
-                  {/* SPECIALTY */}
-                  <span className="absolute left-4 top-4 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#087F6C] shadow">
+                  <span className="absolute left-4 top-4 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#00846F] shadow-sm">
                     {doctor.specialty}
                   </span>
 
                 </div>
 
-                {/* CONTENT */}
+                {/* Doctor Details */}
+
                 <div className="p-6">
 
-                  <div className="flex items-center justify-between">
+                  {/* Experience and Rating */}
+
+                  <div className="mb-5 flex items-center justify-between gap-2">
 
                     <span className="text-sm text-gray-500">
                       {doctor.experience}
                     </span>
 
-                    <div className="flex items-center gap-1 text-sm font-bold text-[#D99A24]">
-                      <Star
-                        size={16}
-                        fill="currentColor"
-                      />
+                    <span className="flex items-center gap-1 text-sm font-bold text-[#D9A52B]">
+                      <Star size={16} fill="currentColor" />
                       {doctor.rating}
-                    </div>
+                    </span>
 
                   </div>
 
-                  <h3 className="mt-4 text-xl font-bold text-[#102719]">
+                  {/* Name */}
+
+                  <h3 className="text-xl font-bold text-[#102719]">
                     {doctor.name}
                   </h3>
+
+                  {/* Reviews */}
 
                   <p className="mt-2 text-sm text-gray-500">
                     {doctor.reviews} Patient Reviews
                   </p>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-5">
+                  <div className="my-5 border-t border-gray-100"></div>
+
+                  {/* Fee and Profile */}
+
+                  <div className="flex items-center justify-between gap-3">
 
                     <div>
                       <p className="text-xs text-gray-400">
                         Consultation Fee
                       </p>
 
-                      <p className="mt-1 text-xl font-bold text-[#087F6C]">
+                      <p className="mt-1 text-xl font-bold text-[#00846F]">
                         ₹{doctor.fee}
                       </p>
                     </div>
 
                     <Link
                       to={`/doctor/${doctor.id}`}
-                      className="flex items-center gap-2 rounded-xl bg-[#087F6C] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#065F52]"
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#00846F] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#006B5F]"
                     >
                       View Profile
                       <ArrowRight size={16} />
@@ -280,31 +286,29 @@ export default function DoctorDirectory() {
 
                 </div>
 
-              </article>
-
+              </div>
             ))}
 
           </div>
 
-        </div>
+          {/* Carousel Dots */}
 
-        {/* DOT NAVIGATION */}
-        <div className="mt-5 flex items-center justify-center gap-3">
+          <div className="mt-8 flex items-center justify-center gap-3">
 
-          {doctors.map((doctor, index) => (
+            {doctors.map((doctor, index) => (
+              <button
+                key={doctor.id}
+                onClick={() => goToSlide(index)}
+                aria-label={`Go to doctor ${index + 1}`}
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  activeIndex === index
+                    ? "w-9 bg-[#00846F]"
+                    : "w-2.5 bg-[#B9DCD0] hover:bg-[#00846F]"
+                }`}
+              />
+            ))}
 
-            <button
-              key={doctor.id}
-              onClick={() => goToCard(index)}
-              aria-label={`Go to ${doctor.name}`}
-              className={`h-2.5 rounded-full transition-all duration-300 ${
-                activeIndex === index
-                  ? "w-9 bg-[#087F6C]"
-                  : "w-2.5 bg-[#087F6C]/25 hover:bg-[#087F6C]/60"
-              }`}
-            />
-
-          ))}
+          </div>
 
         </div>
 

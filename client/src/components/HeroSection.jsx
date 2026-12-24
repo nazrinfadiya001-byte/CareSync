@@ -13,6 +13,7 @@ export default function HeroSection() {
       <div className="container-page">
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_0.95fr]">
 
+          {/* Left Content */}
           <div>
             <span className="section-label">
               <HeartPulse size={14} />
@@ -24,7 +25,9 @@ export default function HeroSection() {
               <br />
               Starts With
               <br />
-              <span className="text-[#07836f]">The Right Care.</span>
+              <span className="text-[#07836f]">
+                The Right Care.
+              </span>
             </h1>
 
             <p className="mt-5 max-w-lg text-sm leading-7 text-[#687571]">
@@ -32,15 +35,27 @@ export default function HeroSection() {
               appointments and get the care you deserve — all in one place.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/doctors" className="btn-primary">
-                Find a Doctor <ArrowRight size={16} />
+            {/* Action Buttons */}
+            <div className="mt-7 flex flex-wrap items-center gap-6">
+
+              <Link
+                to="/doctors"
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold text-[#14221d] transition-colors duration-300 hover:text-[#07836f]"
+              >
+                Find a Doctor
+                <ArrowRight size={17} />
               </Link>
-              <Link to="/appointment" className="btn-lime">
+
+              <Link
+                to="/appointment"
+                className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#BEFF6B] px-7 py-4 text-sm font-bold text-[#14221d] transition-all duration-300 hover:-translate-y-1 hover:bg-[#A9ED50] hover:shadow-lg"
+              >
                 Book Appointment
               </Link>
+
             </div>
 
+            {/* Rating */}
             <div className="mt-9 flex flex-wrap items-center gap-6">
               <div className="flex -space-x-3">
                 {[
@@ -59,9 +74,14 @@ export default function HeroSection() {
 
               <div>
                 <div className="flex items-center gap-1 text-sm font-bold">
-                  <Star size={14} fill="#eab308" className="text-yellow-500" />
+                  <Star
+                    size={14}
+                    fill="#eab308"
+                    className="text-yellow-500"
+                  />
                   4.9/5
                 </div>
+
                 <p className="text-xs text-[#687571]">
                   Trusted healthcare experience
                 </p>
@@ -69,6 +89,7 @@ export default function HeroSection() {
             </div>
           </div>
 
+          {/* Right Image */}
           <div className="relative">
             <img
               src="https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=85"
@@ -76,10 +97,12 @@ export default function HeroSection() {
               className="hero-photo"
             />
 
+            {/* Trusted Doctors Card */}
             <div className="absolute -bottom-5 left-4 flex items-center gap-3 rounded-2xl bg-white p-4 shadow-xl sm:left-7">
               <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#e5f6ed] text-[#087b68]">
                 <ShieldCheck size={23} />
               </div>
+
               <div>
                 <p className="text-sm font-bold text-[#17211f]">
                   Trusted Doctors
@@ -90,12 +113,14 @@ export default function HeroSection() {
               </div>
             </div>
 
+            {/* Appointment Icon */}
             <div className="absolute right-4 top-4 rounded-xl bg-[#c6f36a] p-3 text-[#17211f] shadow-lg">
               <CalendarCheck size={23} />
             </div>
           </div>
         </div>
 
+        {/* Features Section */}
         <div className="mt-16 grid gap-7 border-t border-[#dce5e0] pt-8 sm:grid-cols-3">
           {[
             {
@@ -118,8 +143,12 @@ export default function HeroSection() {
               <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#e5f6ed] text-[#087b68]">
                 <Icon size={21} />
               </div>
+
               <div>
-                <h3 className="text-sm font-bold">{title}</h3>
+                <h3 className="text-sm font-bold">
+                  {title}
+                </h3>
+
                 <p className="mt-1 text-xs leading-5 text-[#687571]">
                   {description}
                 </p>
@@ -127,6 +156,7 @@ export default function HeroSection() {
             </div>
           ))}
         </div>
+
       </div>
     </section>
   );

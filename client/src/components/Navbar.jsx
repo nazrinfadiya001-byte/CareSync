@@ -14,6 +14,7 @@ function Navbar() {
   const navLinks = [
     { name: "Home", path: "/" },
     { name: "Doctors", path: "/doctors" },
+    { name:  "Blog", path: "/Blog" },
     { name: "Appointments", path: "/appointments" },
     { name: "Contact", path: "/contact" },
   ];

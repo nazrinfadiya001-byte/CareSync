@@ -7,7 +7,7 @@ const testimonials = [
     image:
       "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
     review:
-      "Booking an appointment was simple and convenient. I could find the right specialist without any hassle."
+      "Booking an appointment was simple and convenient. I could find the right specialist without any hassle.",
   },
   {
     name: "David Mathew",
@@ -15,7 +15,7 @@ const testimonials = [
     image:
       "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
     review:
-      "The platform made it easier to explore doctors and manage my appointment details."
+      "The platform made it easier to explore doctors and manage my appointment details.",
   },
   {
     name: "Ananya Roy",
@@ -23,51 +23,75 @@ const testimonials = [
     image:
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
     review:
-      "A clean and easy-to-use healthcare platform. I really liked how simple the booking process was."
-  }
+      "A clean and easy-to-use healthcare platform. I really liked how simple the booking process was.",
+  },
 ];
 
 export default function Testimonials() {
   return (
-    <section className="section-space bg-white">
-      <div className="container-page">
-        <div className="text-center">
-          <span className="section-label">Patient experiences</span>
-          <h2 className="section-title mx-auto mt-4">
+    <section className="w-full bg-white px-4 py-16 md:px-8 md:py-20">
+      <div className="mx-auto w-full max-w-7xl">
+
+        {/* Section Heading */}
+        <div className="mx-auto mb-12 max-w-2xl text-center">
+          <span className="inline-block text-sm font-bold uppercase tracking-widest text-[#087F6C]">
+            Patient Experiences
+          </span>
+
+          <h2 className="mt-4 text-3xl font-bold leading-tight text-[#102719] md:text-4xl">
             Stories that inspire better care.
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#687571]">
+
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#687571] md:text-base">
             Discover how a simpler healthcare experience can make a difference.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        {/* Testimonial Cards */}
+        <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
           {testimonials.map((item) => (
             <article
               key={item.name}
-              className="rounded-2xl border border-[#e3ebe6] bg-[#f8faf9] p-6"
+              className="flex h-full min-h-[300px] flex-col rounded-2xl border border-[#e3ebe6] bg-[#f8faf9] p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg md:p-7"
             >
-              <Quote size={25} className="text-[#0b927c]" />
+              {/* Quote Icon */}
+              <Quote
+                size={26}
+                className="shrink-0 text-[#087F6C]"
+              />
 
-              <div className="mt-4 flex gap-1 text-yellow-500">
+              {/* Stars */}
+              <div className="mt-5 flex gap-1 text-yellow-500">
                 {Array.from({ length: 5 }).map((_, index) => (
-                  <Star key={index} size={14} fill="currentColor" />
+                  <Star
+                    key={index}
+                    size={16}
+                    fill="currentColor"
+                  />
                 ))}
               </div>
 
-              <p className="mt-4 min-h-24 text-sm leading-7 text-[#52615b]">
+              {/* Review */}
+              <p className="mt-5 flex-1 text-sm leading-7 text-[#52615b]">
                 "{item.review}"
               </p>
 
-              <div className="mt-6 flex items-center gap-3 border-t border-[#e3ebe6] pt-5">
+              {/* Patient Details */}
+              <div className="mt-7 flex items-center gap-3 border-t border-[#e3ebe6] pt-5">
                 <img
                   src={item.image}
                   alt={item.name}
-                  className="h-11 w-11 rounded-full object-cover"
+                  className="h-12 w-12 shrink-0 rounded-full border-2 border-white object-cover shadow-sm"
                 />
+
                 <div>
-                  <h3 className="text-sm font-bold">{item.name}</h3>
-                  <p className="text-xs text-[#687571]">{item.role}</p>
+                  <h3 className="text-sm font-bold text-[#102719]">
+                    {item.name}
+                  </h3>
+
+                  <p className="mt-1 text-xs text-[#687571]">
+                    {item.role}
+                  </p>
                 </div>
               </div>
             </article>
