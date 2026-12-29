@@ -11,7 +11,7 @@ export const doctors = [
   {
     id: 1,
     name: "Dr. Elena Bennett",
-    specialty: "Cardiology",
+    specialty: "Homeopathy",
     experience: "10 Years Experience",
     rating: 4.9,
     reviews: 120,
@@ -21,7 +21,7 @@ export const doctors = [
   {
     id: 2,
     name: "Dr. Angel Davis",
-    specialty: "Neurology",
+    specialty: "Dental",
     experience: "8 Years Experience",
     rating: 4.8,
     reviews: 98,
@@ -31,7 +31,7 @@ export const doctors = [
   {
     id: 3,
     name: "Dr. Priya Nair",
-    specialty: "Dermatology",
+    specialty: "Ayurveda",
     experience: "7 Years Experience",
     rating: 4.9,
     reviews: 105,
@@ -41,7 +41,7 @@ export const doctors = [
   {
     id: 4,
     name: "Dr. James Wilson",
-    specialty: "Orthopedics",
+    specialty: "Counselling Psychology",
     experience: "12 Years Experience",
     rating: 4.7,
     reviews: 89,
@@ -51,7 +51,7 @@ export const doctors = [
   {
     id: 5,
     name: "Dr. Sophia Martin",
-    specialty: "Pediatrics",
+    specialty: "Allopathy",
     experience: "9 Years Experience",
     rating: 4.9,
     reviews: 115,
@@ -61,7 +61,7 @@ export const doctors = [
   {
     id: 6,
     name: "Dr. Daniel Thomas",
-    specialty: "Neurology",
+    specialty: "Physiotherapy",
     experience: "11 Years Experience",
     rating: 4.8,
     reviews: 92,
@@ -71,7 +71,7 @@ export const doctors = [
   {
     id: 7,
     name: "Dr. Olivia Grace",
-    specialty: "Gynecology",
+    specialty: "Naturopathy",
     experience: "8 Years Experience",
     rating: 4.9,
     reviews: 130,
@@ -81,7 +81,7 @@ export const doctors = [
   {
     id: 8,
     name: "Dr. Michael Anderson",
-    specialty: "General Medicine",
+    specialty: "Nutritionist",
     experience: "15 Years Experience",
     rating: 4.8,
     reviews: 145,

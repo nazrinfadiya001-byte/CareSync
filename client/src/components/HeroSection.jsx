@@ -39,7 +39,7 @@ export default function HeroSection() {
             <div className="mt-7 flex flex-wrap items-center gap-6">
 
               <Link
-                to="/doctors"
+                to="/online-consult"
                 className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold text-[#14221d] transition-colors duration-300 hover:text-[#07836f]"
               >
                 Find a Doctor
@@ -47,7 +47,7 @@ export default function HeroSection() {
               </Link>
 
               <Link
-                to="/appointment"
+                to="/online-consult"
                 className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#BEFF6B] px-7 py-4 text-sm font-bold text-[#14221d] transition-all duration-300 hover:-translate-y-1 hover:bg-[#A9ED50] hover:shadow-lg"
               >
                 Book Appointment
