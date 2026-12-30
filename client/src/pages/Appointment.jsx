@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   UserRound,
   Mail,
@@ -10,9 +11,13 @@ import {
   HeartPulse,
   ClipboardList,
   CheckCircle2,
+  XCircle,
+  X,
+  ArrowRight,
 } from "lucide-react";
 
 import { doctors } from "../data";
+import { readBookings, saveBookings } from "../utils";
 
 // Available categories and treatments
 const categoryTreatments = {
@@ -130,49 +135,87 @@ export default function Appointment() {
     setMessage("");
   };
 
+  const navigate = useNavigate();
+
+const [result, setResult] = useState(null);
+
+const closeResult = () => {
+  const isSuccess = result?.type === "success";
+
+  setResult(null);
+
+  if (isSuccess) {
+    navigate("/appointments");
+  }
+};
+
   // Submit appointment
-  const handleSubmit = (e) => {
-    e.preventDefault();
+const handleSubmit = (e) => {
+  e.preventDefault();
 
-    if (!/^[0-9]{10}$/.test(formData.phone)) {
-      alert("Please enter a valid 10-digit phone number.");
-      return;
-    }
+  if (!formData.patientName.trim()) {
+    setResult({
+      type: "error",
+      title: "Missing Information",
+      message: "Please enter your full name.",
+    });
+    return;
+  }
 
-    if (filteredDoctors.length === 0) {
-      alert("No doctors are currently available for this treatment.");
-      return;
-    }
+  if (!/^[0-9]{10}$/.test(formData.phone)) {
+    setResult({
+      type: "error",
+      title: "Invalid Phone Number",
+      message: "Please enter a valid 10-digit phone number.",
+    });
+    return;
+  }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+  if (!formData.doctor) {
+    setResult({
+      type: "error",
+      title: "Doctor Not Selected",
+      message: "Please select a doctor before booking.",
+    });
+    return;
+  }
 
-    const selectedDate = new Date(formData.date + "T00:00:00");
+  const selectedDoctor = doctors.find(
+    (doctor) => String(doctor.id) === String(formData.doctor)
+  );
 
-    if (selectedDate < today) {
-      alert("Please select a valid appointment date.");
-      return;
-    }
+  if (!selectedDoctor) {
+    setResult({
+      type: "error",
+      title: "Doctor Not Found",
+      message: "Please select another doctor.",
+    });
+    return;
+  }
 
+  try {
     const appointment = {
-      ...formData,
-      doctorName: doctors.find(
-        (doctor) => String(doctor.id) === formData.doctor
-      )?.name,
       id: Date.now(),
-      status: "Pending",
+      patientName: formData.patientName,
+      email: formData.email,
+      phone: formData.phone,
+      category: formData.category,
+      treatment: formData.treatment,
+      doctorId: selectedDoctor.id,
+      doctorName: selectedDoctor.name,
+      specialty: selectedDoctor.specialty,
+      fee: selectedDoctor.fee || 0,
+      date: formData.date,
+      time: formData.time,
+      reason: formData.reason,
+      message: formData.reason,
+      status: "Requested",
+      createdAt: new Date().toISOString(),
     };
 
-    const existingAppointments = JSON.parse(
-      localStorage.getItem("appointments") || "[]"
-    );
+    const existingBookings = readBookings();
 
-    localStorage.setItem(
-      "appointments",
-      JSON.stringify([...existingAppointments, appointment])
-    );
-
-    setMessage("Your appointment has been booked successfully!");
+    saveBookings([...existingBookings, appointment]);
 
     setFormData({
       patientName: "",
@@ -185,8 +228,24 @@ export default function Appointment() {
       time: "",
       reason: "",
     });
-  };
 
+    setResult({
+      type: "success",
+      title: "Appointment Booked!",
+      message:
+        "Your appointment request has been submitted successfully. You can track your appointment in Appointment History.",
+    });
+  } catch (error) {
+    console.error("Booking error:", error);
+
+    setResult({
+      type: "error",
+      title: "Booking Failed",
+      message:
+        "Something went wrong while booking your appointment. Please try again.",
+    });
+  }
+};
   const inputStyle =
     "w-full h-12 rounded-xl border border-gray-200 bg-white px-4 pl-11 text-sm text-[#102D22] outline-none transition-all placeholder:text-gray-400 focus:border-[#087F6C] focus:ring-2 focus:ring-[#087F6C]/10 disabled:cursor-not-allowed disabled:bg-gray-50";
 
@@ -491,6 +550,78 @@ export default function Appointment() {
         </form>
 
       </div>
+      {result && (
+  <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#102D22]/60 backdrop-blur-sm p-4">
+    <div className="booking-modal relative w-full max-w-md overflow-hidden rounded-[28px] bg-white p-8 text-center shadow-2xl">
+
+      {/* Close button */}
+      <button
+        onClick={closeResult}
+        className="absolute right-5 top-5 rounded-full bg-gray-100 p-2 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900"
+        aria-label="Close popup"
+      >
+        <X size={19} />
+      </button>
+
+      {/* Icon */}
+      <div
+        className={`mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full ${
+          result.type === "success"
+            ? "bg-[#EAF5EF] text-[#087F6C]"
+            : "bg-red-50 text-red-500"
+        }`}
+      >
+        {result.type === "success" ? (
+          <CheckCircle2
+            size={45}
+            strokeWidth={1.8}
+            className="success-icon"
+          />
+        ) : (
+          <XCircle
+            size={45}
+            strokeWidth={1.8}
+            className="error-icon"
+          />
+        )}
+      </div>
+
+      {/* Heading */}
+      <h2 className="mb-3 text-2xl font-bold text-[#102D22]">
+        {result.title}
+      </h2>
+
+      {/* Description */}
+      <p className="mx-auto mb-8 max-w-sm text-sm leading-7 text-gray-500">
+        {result.message}
+      </p>
+
+      {/* Action button */}
+      <button
+        onClick={closeResult}
+        className={`flex w-full items-center justify-center gap-2 rounded-xl px-6 py-4 font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ${
+          result.type === "success"
+            ? "bg-[#087F6C] hover:bg-[#065F52]"
+            : "bg-red-500 hover:bg-red-600"
+        }`}
+      >
+        {result.type === "success"
+          ? "View Appointment History"
+          : "Go Back"}
+
+        {result.type === "success" && (
+          <ArrowRight size={19} />
+        )}
+      </button>
+
+      {result.type === "success" && (
+        <p className="mt-4 text-xs text-gray-400">
+          Your appointment details are now available.
+        </p>
+      )}
+    </div>
+  </div>
+)}
 
     </section>
   );

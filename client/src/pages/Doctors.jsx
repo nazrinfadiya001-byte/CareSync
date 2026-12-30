@@ -1,79 +1,102 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-
 import {
   Search,
   Star,
-  CalendarDays,
-  ArrowRight,
-  SlidersHorizontal,
-  Stethoscope,
+  Clock,
   IndianRupee,
+  Stethoscope,
+  ArrowRight,
+  Filter,
+  UserRound,
 } from "lucide-react";
 
-import { doctors } from "../data";
+import { doctors as existingDoctors } from "../data";
+
+const categories = [
+  "Allopathy",
+  "Ayurveda",
+  "Homeopathy",
+  "Physiotherapy",
+  "Naturopathy",
+  "Nutritionist",
+  "Dental",
+  "Siddha",
+  "Unani",
+  "Counselling Psychology",
+  "Mental Health",
+];
 
 export default function Doctors() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [selectedCategory, setSelectedCategory] = useState(
+  const [addedDoctors, setAddedDoctors] = useState([]);
+
+  const [category, setCategory] = useState(
     searchParams.get("category") || "All"
   );
 
-  const [selectedSpecialty, setSelectedSpecialty] = useState("All");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [sortBy, setSortBy] = useState("default");
+  const [specialty, setSpecialty] = useState("All");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("recommended");
 
-  // Update category when URL changes
+  // Load newly added doctors
   useEffect(() => {
-    const categoryFromURL = searchParams.get("category") || "All";
+    const loadDoctors = () => {
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("addedDoctors") || "[]"
+        );
 
-    setSelectedCategory(categoryFromURL);
-    setSelectedSpecialty("All");
-  }, [searchParams]);
+        setAddedDoctors(Array.isArray(saved) ? saved : []);
+      } catch {
+        setAddedDoctors([]);
+      }
+    };
 
-  // Get available categories
-  const categories = useMemo(() => {
-    return [
-      "All",
-      ...new Set(doctors.map((doctor) => doctor.category).filter(Boolean)),
-    ];
+    loadDoctors();
+
+    window.addEventListener("storage", loadDoctors);
+
+    return () => {
+      window.removeEventListener("storage", loadDoctors);
+    };
   }, []);
 
-  // IMPORTANT:
-  // Specializations are generated only from the selected category.
+  // Combine existing and newly added doctors
+  const allDoctors = useMemo(() => {
+    return [...existingDoctors, ...addedDoctors];
+  }, [addedDoctors]);
+
+  // Get specializations based on selected category
   const specializations = useMemo(() => {
-    const categoryDoctors =
-      selectedCategory === "All"
-        ? doctors
-        : doctors.filter(
-            (doctor) => doctor.category === selectedCategory
-          );
+    if (category === "All") return [];
 
     return [
-      "All",
       ...new Set(
-        categoryDoctors
+        allDoctors
+          .filter((doctor) => doctor.category === category)
           .map((doctor) => doctor.specialty)
           .filter(Boolean)
       ),
     ];
-  }, [selectedCategory]);
+  }, [allDoctors, category]);
 
-  // Filter doctors
+  // Filter and sort doctors
   const filteredDoctors = useMemo(() => {
-    let result = doctors.filter((doctor) => {
+    let result = allDoctors.filter((doctor) => {
       const matchesCategory =
-        selectedCategory === "All" ||
-        doctor.category === selectedCategory;
+        category === "All" || doctor.category === category;
 
       const matchesSpecialty =
-        selectedSpecialty === "All" ||
-        doctor.specialty === selectedSpecialty;
+        specialty === "All" || doctor.specialty === specialty;
+
+      const searchText = search.toLowerCase();
 
       const matchesSearch =
-        doctor.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        doctor.specialty?.toLowerCase().includes(searchTerm.toLowerCase());
+        doctor.name?.toLowerCase().includes(searchText) ||
+        doctor.specialty?.toLowerCase().includes(searchText) ||
+        doctor.category?.toLowerCase().includes(searchText);
 
       return (
         matchesCategory &&
@@ -82,351 +105,248 @@ export default function Doctors() {
       );
     });
 
-    // Sorting
-    if (sortBy === "rating") {
+    if (sort === "rating") {
       result.sort(
         (a, b) => Number(b.rating || 0) - Number(a.rating || 0)
       );
     }
 
-    if (sortBy === "experience") {
+    if (sort === "experience") {
       result.sort(
         (a, b) =>
-          Number(b.experience || b.experienceYears || 0) -
-          Number(a.experience || a.experienceYears || 0)
+          Number(b.experience || 0) -
+          Number(a.experience || 0)
       );
     }
 
-    if (sortBy === "low") {
+    if (sort === "fee-low") {
       result.sort(
         (a, b) => Number(a.fee || 0) - Number(b.fee || 0)
       );
     }
 
-    if (sortBy === "high") {
+    if (sort === "fee-high") {
       result.sort(
         (a, b) => Number(b.fee || 0) - Number(a.fee || 0)
       );
     }
 
     return result;
-  }, [
-    selectedCategory,
-    selectedSpecialty,
-    searchTerm,
-    sortBy,
-  ]);
+  }, [allDoctors, category, specialty, search, sort]);
 
-  // Category change
-  const handleCategoryChange = (e) => {
-    const category = e.target.value;
+  // Change category
+  const handleCategoryChange = (value) => {
+    setCategory(value);
+    setSpecialty("All");
 
-    setSelectedCategory(category);
-    setSelectedSpecialty("All");
-
-    if (category === "All") {
+    if (value === "All") {
       setSearchParams({});
     } else {
-      setSearchParams({ category });
+      setSearchParams({ category: value });
     }
   };
 
-  // Specialty change
-  const handleSpecialtyChange = (e) => {
-    setSelectedSpecialty(e.target.value);
-  };
-
   return (
-    <div className="min-h-screen bg-[#F5F6F8]">
+    <div className="min-h-screen bg-[#F5F6F8] px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-7xl">
 
-      {/* Header */}
-      <section className="bg-[#EAF5EF] px-5 py-14 md:py-16">
-        <div className="mx-auto max-w-6xl">
+        {/* Header */}
+        <div className="mb-10">
+          <p className="mb-2 text-sm font-bold uppercase tracking-widest text-[#087F6C]">
+            CareSync Healthcare
+          </p>
 
-          <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#087F6C]">
-            <Stethoscope size={17} />
-            Our Medical Experts
-          </span>
-
-          <h1 className="mt-5 text-4xl font-bold text-[#102D22] md:text-5xl">
+          <h1 className="text-3xl font-bold text-[#102D22] sm:text-4xl">
             Find Your Doctor
           </h1>
 
-          <p className="mt-4 max-w-2xl leading-7 text-gray-600">
-            Explore our experienced healthcare professionals and
-            choose the right doctor for your needs.
+          <p className="mt-2 text-sm text-gray-500">
+            Find experienced healthcare professionals for your needs.
           </p>
-
         </div>
-      </section>
 
-      {/* Main Section */}
-      <section className="px-5 py-12 md:py-16">
-        <div className="mx-auto max-w-6xl">
+        {/* Search and Filters */}
+        <div className="mb-9 rounded-3xl border border-[#E3ECE6] bg-white p-5 shadow-sm">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
 
-          {/* Filters */}
-          <div className="mb-10 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm md:p-7">
+            {/* Search */}
+            <div className="relative">
+              <Search
+                size={18}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#087F6C]"
+              />
 
-            <div className="mb-6 flex items-center gap-2">
-              <SlidersHorizontal className="text-[#087F6C]" size={21} />
-
-              <h2 className="text-lg font-bold text-[#102D22]">
-                Find Your Required Doctor
-              </h2>
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search doctor..."
+                className="w-full rounded-xl border border-[#DCE8E0] bg-[#F8FBF9] py-3.5 pl-11 pr-4 text-sm outline-none focus:border-[#087F6C]"
+              />
             </div>
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {/* Category */}
+            <select
+              value={category}
+              onChange={(e) => handleCategoryChange(e.target.value)}
+              className="rounded-xl border border-[#DCE8E0] bg-[#F8FBF9] px-4 py-3.5 text-sm outline-none focus:border-[#087F6C]"
+            >
+              <option value="All">All Categories</option>
 
-              {/* Search */}
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-[#102D22]">
-                  Search Doctor
-                </label>
+              {categories.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
 
-                <div className="flex items-center rounded-xl border border-gray-200 px-4">
-                  <Search size={18} className="text-gray-400" />
+            {/* Specialization */}
+            <select
+              value={specialty}
+              onChange={(e) => setSpecialty(e.target.value)}
+              disabled={category === "All"}
+              className="rounded-xl border border-[#DCE8E0] bg-[#F8FBF9] px-4 py-3.5 text-sm outline-none focus:border-[#087F6C] disabled:opacity-50"
+            >
+              <option value="All">All Specializations</option>
 
-                  <input
-                    type="text"
-                    placeholder="Doctor name..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full bg-transparent px-3 py-3 outline-none"
-                  />
+              {specializations.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+
+            {/* Sort */}
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              className="rounded-xl border border-[#DCE8E0] bg-[#F8FBF9] px-4 py-3.5 text-sm outline-none focus:border-[#087F6C]"
+            >
+              <option value="recommended">Recommended</option>
+              <option value="rating">Highest Rating</option>
+              <option value="experience">Experience</option>
+              <option value="fee-low">Fee: Low to High</option>
+              <option value="fee-high">Fee: High to Low</option>
+            </select>
+
+          </div>
+
+          <div className="mt-4 flex items-center gap-2 text-sm text-gray-500">
+            <Filter size={16} />
+            Showing {filteredDoctors.length} doctors
+          </div>
+        </div>
+
+        {/* Doctors Grid */}
+        {filteredDoctors.length > 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+            {filteredDoctors.map((doctor) => (
+              <div
+                key={doctor.id}
+                className="group overflow-hidden rounded-3xl border border-[#E3ECE6] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+              >
+
+                {/* Doctor Image */}
+                <div className="relative h-64 overflow-hidden bg-[#EAF5EF]">
+                  {doctor.image ? (
+                    <img
+                      src={doctor.image}
+                      alt={doctor.name}
+                      className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-[#087F6C]">
+                      <UserRound size={80} />
+                    </div>
+                  )}
+
+                  <div className="absolute left-4 top-4 rounded-full bg-[#C6F367] px-3 py-1.5 text-xs font-bold text-[#102D22]">
+                    {doctor.category || "Healthcare"}
+                  </div>
+
+                  {doctor.available && (
+                    <div className="absolute right-4 top-4 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#087F6C]">
+                      Available
+                    </div>
+                  )}
                 </div>
-              </div>
 
-              {/* Category */}
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-[#102D22]">
-                  Treatment Category
-                </label>
+                {/* Doctor Details */}
+                <div className="p-5">
+                  <h2 className="text-xl font-bold text-[#102D22]">
+                    {doctor.name}
+                  </h2>
 
-                <select
-                  value={selectedCategory}
-                  onChange={handleCategoryChange}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#087F6C]"
-                >
-                  {categories.map((category) => (
-                    <option key={category} value={category}>
-                      {category === "All"
-                        ? "All Categories"
-                        : category}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <p className="mt-1 text-sm font-medium text-[#087F6C]">
+                    {doctor.specialty}
+                  </p>
 
-              {/* Specialization */}
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-[#102D22]">
-                  Specialization
-                </label>
-
-                <select
-                  value={selectedSpecialty}
-                  onChange={handleSpecialtyChange}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#087F6C]"
-                >
-                  {specializations.map((specialty) => (
-                    <option key={specialty} value={specialty}>
-                      {specialty === "All"
-                        ? "All Specializations"
-                        : specialty}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Sort */}
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-[#102D22]">
-                  Sort Doctors
-                </label>
-
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#087F6C]"
-                >
-                  <option value="default">Default</option>
-                  <option value="rating">Highest Rating</option>
-                  <option value="experience">Most Experienced</option>
-                  <option value="low">Fee: Low to High</option>
-                  <option value="high">Fee: High to Low</option>
-                </select>
-              </div>
-
-            </div>
-
-            {/* Selected Category */}
-            {selectedCategory !== "All" && (
-              <div className="mt-5 rounded-xl bg-[#EAF5EF] px-4 py-3 text-sm text-[#087F6C]">
-                Showing specializations for{" "}
-                <strong>{selectedCategory}</strong> only.
-              </div>
-            )}
-
-          </div>
-
-          {/* Doctor Count */}
-          <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-2xl font-bold text-[#102D22]">
-                Available Doctors
-              </h2>
-
-              <p className="mt-1 text-sm text-gray-500">
-                {filteredDoctors.length} doctors found
-              </p>
-            </div>
-          </div>
-
-          {/* Doctor Cards */}
-          {filteredDoctors.length > 0 ? (
-
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-
-              {filteredDoctors.map((doctor) => (
-
-                <div
-                  key={doctor.id}
-                  className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-                >
-
-                  {/* Doctor Image */}
-                  <div className="relative h-64 overflow-hidden bg-[#EAF5EF]">
-
-                    {doctor.image ? (
-                      <img
-                        src={doctor.image}
-                        alt={doctor.name}
-                        className="h-full w-full object-cover object-top"
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    <span className="flex items-center gap-1.5 text-xs text-gray-500">
+                      <Star
+                        size={15}
+                        className="fill-[#E9B949] text-[#E9B949]"
                       />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-[#087F6C]">
-                        <Stethoscope size={55} />
-                      </div>
-                    )}
-
-                    <span className="absolute left-4 top-4 rounded-full bg-[#C6F367] px-4 py-1.5 text-xs font-bold text-[#102D22]">
-                      {doctor.category}
+                      {doctor.rating || "New"}
                     </span>
 
+                    <span className="flex items-center gap-1.5 text-xs text-gray-500">
+                      <Clock size={15} />
+                      {doctor.experience || 0} Years
+                    </span>
                   </div>
 
-                  {/* Doctor Details */}
-                  <div className="p-6">
+                  <div className="mt-5 flex items-center justify-between border-t border-[#EAF0EB] pt-4">
+                    <div>
+                      <p className="text-xs text-gray-500">
+                        Consultation Fee
+                      </p>
 
-                    <div className="flex items-start justify-between gap-3">
-
-                      <div>
-                        <h3 className="text-xl font-bold text-[#102D22]">
-                          {doctor.name}
-                        </h3>
-
-                        <p className="mt-1 text-sm font-medium text-[#087F6C]">
-                          {doctor.specialty}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-1 rounded-lg bg-[#FFF8E7] px-2 py-1 text-sm font-bold text-[#B7791F]">
-                        <Star size={14} fill="currentColor" />
-                        {doctor.rating || "4.8"}
-                      </div>
-
+                      <p className="mt-1 flex items-center text-xl font-bold text-[#102D22]">
+                        <IndianRupee size={17} />
+                        {doctor.fee || 0}
+                      </p>
                     </div>
 
-                    <div className="mt-5 space-y-3 border-t border-gray-100 pt-4">
-
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-500">
-                          Experience
-                        </span>
-
-                        <span className="font-semibold text-[#102D22]">
-                          {doctor.experience ||
-                            doctor.experienceYears ||
-                            "N/A"}{" "}
-                          Years
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-500">
-                          Consultation Fee
-                        </span>
-
-                        <span className="flex items-center font-bold text-[#087F6C]">
-                          <IndianRupee size={15} />
-                          {doctor.fee || "N/A"}
-                        </span>
-                      </div>
-
-                    </div>
-
-                    <div className="mt-6 grid grid-cols-2 gap-3">
-
-                      <Link
-                        to={`/doctor/${doctor.id}`}
-                        className="flex items-center justify-center rounded-full border border-[#087F6C] px-3 py-3 text-sm font-semibold text-[#087F6C] transition hover:bg-[#EAF5EF]"
-                      >
-                        View Profile
-                      </Link>
-
-                      <Link
-                        to={`/appointment?doctor=${doctor.id}`}
-                        className="flex items-center justify-center gap-1 rounded-full bg-[#087F6C] px-3 py-3 text-sm font-semibold text-white transition hover:bg-[#065F52]"
-                      >
-                        Book Now
-                        <ArrowRight size={15} />
-                      </Link>
-
-                    </div>
-
+                    <Link
+                      to={`/appointment?doctorId=${doctor.id}`}
+                      className="flex items-center gap-2 rounded-xl bg-[#087F6C] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#065F52]"
+                    >
+                      Book Now
+                      <ArrowRight size={15} />
+                    </Link>
                   </div>
 
+                  <Link
+                    to={`/doctor/${doctor.id}`}
+                    className="mt-4 block text-center text-sm font-semibold text-[#087F6C] hover:underline"
+                  >
+                    View Doctor Details
+                  </Link>
                 </div>
-
-              ))}
-
-            </div>
-
-          ) : (
-
-            <div className="rounded-3xl bg-white px-5 py-16 text-center shadow-sm">
-
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#EAF5EF] text-[#087F6C]">
-                <Stethoscope size={30} />
               </div>
+            ))}
 
-              <h3 className="mt-5 text-xl font-bold text-[#102D22]">
-                No Doctors Found
-              </h3>
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-[#E3ECE6] bg-white px-5 py-16 text-center">
+            <Stethoscope
+              size={50}
+              className="mx-auto mb-4 text-[#087F6C]"
+            />
 
-              <p className="mt-2 text-gray-500">
-                No doctors are currently available in this category.
-              </p>
+            <h2 className="text-xl font-bold text-[#102D22]">
+              No Doctors Found
+            </h2>
 
-              <button
-                onClick={() => {
-                  setSelectedCategory("All");
-                  setSelectedSpecialty("All");
-                  setSearchTerm("");
-                  setSearchParams({});
-                }}
-                className="mt-6 rounded-full bg-[#087F6C] px-7 py-3 font-semibold text-white hover:bg-[#065F52]"
-              >
-                View All Doctors
-              </button>
+            <p className="mt-2 text-sm text-gray-500">
+              Try another category or specialization.
+            </p>
+          </div>
+        )}
 
-            </div>
-
-          )}
-
-        </div>
-      </section>
-
+      </div>
     </div>
   );
 }

@@ -1,345 +1,203 @@
-
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  HeartPulse,
-  Stethoscope,
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  CheckCircle2,
-} from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { CheckCircle2 } from "lucide-react";
 
 // Treatment images
 import homeopathyIcon from "../assets/HOMEOPATHY.svg";
 import dentalIcon from "../assets/Dental .svg";
 import counsellingIcon from "../assets/counselling.svg";
 import ayurvedaIcon from "../assets/Ayurveda.svg";
-import allopathyImage from "../assets/allopathy.jpg";
+import allopathyIcon from "../assets/allopathy.jpg";
 import physiotherapyIcon from "../assets/physiotherapy.svg";
-import naturopathyImage from "../assets/NATUROPATHY.webp";
+import naturopathyIcon from "../assets/NATUROPATHY.webp";
 import nutritionistIcon from "../assets/NUTRITIONIST.svg";
 import siddhaIcon from "../assets/siddha.svg";
 import unaniIcon from "../assets/unani.svg";
 
-// Treatment categories
-const treatments = [
-  { name: "Homeopathy", image: homeopathyIcon },
-  { name: "Dental", image: dentalIcon },
-  { name: "Ayurveda", image: ayurvedaIcon },
-  { name: "Counselling Psychology", image: counsellingIcon },
-  { name: "Allopathy", image: allopathyImage },
-  { name: "Physiotherapy", image: physiotherapyIcon },
-  { name: "Naturopathy", image: naturopathyImage },
-  { name: "Nutritionist", image: nutritionistIcon },
-  { name: "Siddha", image: siddhaIcon },
-  { name: "Unani", image: unaniIcon },
-];
-
-// Promotional banners
-const offers = [
-  {
-    tag: "SPECIAL OFFER",
-    title: "Free Health",
-    secondTitle: "Checkup",
-    description: "On Booking Above ₹999",
-    button: "Book Appointment",
-    icon: HeartPulse,
-    theme: "from-[#07594D] to-[#063B33]",
-  },
-  {
-    tag: "EXPERT CARE",
-    title: "Specialist",
-    secondTitle: "Consultation",
-    description: "Save Up to 30%",
-    button: "Explore Doctors",
-    icon: Stethoscope,
-    theme: "from-[#087F6C] to-[#06483E]",
-  },
-];
-
 export default function OnlineConsult() {
-  const [selectedTreatment, setSelectedTreatment] = useState("");
-  const [activeOffer, setActiveOffer] = useState(0);
+  const navigate = useNavigate();
 
-  const nextOffer = () => {
-    setActiveOffer((prev) => (prev + 1) % offers.length);
-  };
+  const treatments = [
+    {
+      name: "Homeopathy",
+      image: homeopathyIcon,
+      description: "Natural and holistic treatment",
+    },
+    {
+      name: "Dental",
+      image: dentalIcon,
+      description: "Complete dental healthcare",
+    },
+    {
+      name: "Ayurveda",
+      image: ayurvedaIcon,
+      description: "Traditional natural healing",
+    },
+    {
+      name: "Counselling Psychology",
+      image: counsellingIcon,
+      description: "Mental and emotional support",
+    },
+    {
+      name: "Allopathy",
+      image: allopathyIcon,
+      description: "Modern medical treatment",
+    },
+    {
+      name: "Physiotherapy",
+      image: physiotherapyIcon,
+      description: "Movement and rehabilitation care",
+    },
+    {
+      name: "Naturopathy",
+      image: naturopathyIcon,
+      description: "Natural wellness treatment",
+    },
+    {
+      name: "Nutritionist",
+      image: nutritionistIcon,
+      description: "Nutrition and diet consultation",
+    },
+    {
+      name: "Siddha",
+      image: siddhaIcon,
+      description: "Traditional Siddha healthcare",
+    },
+    {
+      name: "Unani",
+      image: unaniIcon,
+      description: "Traditional Unani treatment",
+    },
+    {
+      name: "Mental Health",
+      image: counsellingIcon,
+      description: "Mental wellness and support",
+    },
+  ];
 
-  const previousOffer = () => {
-    setActiveOffer(
-      (prev) => (prev - 1 + offers.length) % offers.length
+  const handleTreatmentSelect = (treatment) => {
+    navigate(
+      `/doctors?category=${encodeURIComponent(treatment)}`
     );
   };
 
-  const offer = offers[activeOffer];
-  const OfferIcon = offer.icon;
-
   return (
-    <main className="min-h-screen bg-[#F5F6F8] pb-16">
+    <div className="min-h-screen bg-[#F5F6F8] pt-28 pb-20">
+
       {/* Breadcrumb */}
-      <div className="mx-auto max-w-7xl px-5 pt-7 lg:px-8">
+      <div className="max-w-7xl mx-auto px-5 md:px-10 mb-10">
         <div className="flex items-center gap-2 text-sm text-gray-500">
-          <Link to="/" className="transition hover:text-[#087F6C]">
+          <span
+            onClick={() => navigate("/")}
+            className="cursor-pointer hover:text-[#087F6C]"
+          >
             Home
-          </Link>
+          </span>
 
           <span>/</span>
 
-          <span className="font-semibold text-[#102719]">
-            Online Consult
+          <span className="text-[#087F6C] font-semibold">
+            Online Consultation
           </span>
+        </div>
+
+        {/* Heading */}
+        <div className="mt-8 text-center">
+          <span className="inline-block bg-[#EAF5EF] text-[#087F6C] px-5 py-2 rounded-full text-sm font-semibold mb-5">
+            Online Healthcare
+          </span>
+
+          <h1 className="text-3xl md:text-5xl font-bold text-[#102D22]">
+            Choose Your Required Treatment
+          </h1>
+
+          <p className="text-gray-500 mt-4 max-w-2xl mx-auto leading-relaxed">
+            Select your preferred treatment category to find the right
+            healthcare professional for your needs.
+          </p>
         </div>
       </div>
 
-      {/* Heading */}
-      <section className="mx-auto max-w-7xl px-5 pb-8 pt-10 lg:px-8">
-        <div className="mb-9 text-center">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#EAF5EF] px-4 py-2 text-xs font-bold uppercase tracking-[2px] text-[#087F6C]">
-            <HeartPulse size={15} />
-            Your Health, Our Priority
-          </span>
+      {/* Treatment Cards */}
+      <div className="max-w-7xl mx-auto px-5 md:px-10">
 
-          <h1 className="text-3xl font-bold tracking-tight text-[#102719] sm:text-4xl lg:text-5xl">
-            Pick Your Required{" "}
-            <span className="text-[#087F6C]">Treatment</span>
-          </h1>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
 
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-gray-500 sm:text-base">
-            Find the right healthcare service for your needs.
-            Connect with experienced professionals and get the care
-            you deserve.
-          </p>
-        </div>
-
-        {/* Treatment Cards */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {treatments.map((treatment) => {
-            const isSelected =
-              selectedTreatment === treatment.name;
-
-            return (
-              <button
-                key={treatment.name}
-                type="button"
-                onClick={() =>
-                  setSelectedTreatment(treatment.name)
-                }
-                className={`group flex min-h-[155px] flex-col items-center justify-center rounded-2xl border p-4 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${
-                  isSelected
-                    ? "border-[#087F6C] bg-[#EAF5EF] shadow-md"
-                    : "border-[#E4E9E5] bg-white hover:border-[#087F6C]"
-                }`}
-              >
-                <div
-                  className={`mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl transition ${
-                    isSelected
-                      ? "bg-white"
-                      : "bg-[#EAF5EF] group-hover:bg-[#E0F1E8]"
-                  }`}
-                >
-                  <img
-                    src={treatment.image}
-                    alt={treatment.name}
-                    className="h-14 w-14 object-contain"
-                  />
-                </div>
-
-                <h3
-                  className={`text-sm font-semibold leading-5 ${
-                    isSelected
-                      ? "text-[#087F6C]"
-                      : "text-[#102719]"
-                  }`}
-                >
-                  {treatment.name}
-                </h3>
-
-                {isSelected && (
-                  <CheckCircle2
-                    size={17}
-                    className="mt-2 text-[#087F6C]"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Selected Treatment */}
-        {selectedTreatment && (
-          <div className="mt-7 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#C6F367] bg-[#EAF5EF] p-5 sm:flex-row">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#C6F367]">
-                <CheckCircle2
-                  size={22}
-                  className="text-[#102719]"
-                />
-              </div>
-
-              <div>
-                <p className="text-xs font-medium text-gray-500">
-                  Selected Treatment
-                </p>
-
-                <h3 className="font-bold text-[#102719]">
-                  {selectedTreatment}
-                </h3>
-              </div>
-            </div>
-
-            <Link
-              to={`/doctors?specialty=${encodeURIComponent(
-                selectedTreatment
-              )}`}
-              className="inline-flex items-center gap-2 rounded-full bg-[#087F6C] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#065F52]"
-            >
-              Find Doctors
-              <ArrowRight size={17} />
-            </Link>
-          </div>
-        )}
-      </section>
-
-      {/* Desktop Promotional Banners */}
-      <section className="mx-auto hidden max-w-7xl grid-cols-2 gap-5 px-5 pt-5 md:grid lg:px-8">
-        {offers.map((item, index) => {
-          const Icon = item.icon;
-
-          return (
-            <div
+          {treatments.map((treatment, index) => (
+            <button
               key={index}
-              className={`relative overflow-hidden rounded-3xl bg-gradient-to-r ${item.theme} p-8 text-white`}
+              type="button"
+              onClick={() => handleTreatmentSelect(treatment.name)}
+              className="relative text-left bg-white border border-gray-100 rounded-2xl p-5 md:p-7 shadow-sm hover:shadow-xl hover:border-[#087F6C] hover:-translate-y-1 transition-all duration-300 group"
             >
-              <div className="absolute -right-8 -top-10 h-48 w-48 rounded-full border-[25px] border-white/10" />
 
-              <div className="relative z-10 flex items-center justify-between">
-                <div>
-                  <span className="inline-block rounded-full bg-[#C6F367] px-3 py-1 text-[10px] font-bold tracking-[2px] text-[#102719]">
-                    {item.tag}
-                  </span>
-
-                  <h2 className="mt-5 text-3xl font-bold">
-                    {item.title}
-                    <br />
-                    {item.secondTitle}
-                  </h2>
-
-                  <p className="mt-3 text-sm text-white/75">
-                    {item.description}
-                  </p>
-
-                  <Link
-                    to={
-                      item.title === "Specialist"
-                        ? "/doctors"
-                        : "/appointment"
-                    }
-                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#C6F367] px-5 py-3 text-sm font-bold text-[#102719] transition hover:bg-white"
-                  >
-                    {item.button}
-                    <ArrowRight size={17} />
-                  </Link>
-                </div>
-
-                <div className="mr-5 flex h-28 w-28 items-center justify-center rounded-full bg-white/10">
-                  <Icon
-                    size={65}
-                    strokeWidth={1.3}
-                    className="text-[#C6F367]"
+              {/* Selection Icon */}
+              <div className="absolute top-4 right-4">
+                <div className="w-6 h-6 rounded-full border border-gray-200 flex items-center justify-center group-hover:border-[#087F6C] group-hover:bg-[#087F6C] transition">
+                  <CheckCircle2
+                    size={16}
+                    className="text-white opacity-0 group-hover:opacity-100"
                   />
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </section>
 
-      {/* Mobile Promotional Slider */}
-      <section className="mx-auto max-w-7xl px-5 pt-5 md:hidden">
-        <div
-          className={`relative overflow-hidden rounded-3xl bg-gradient-to-r ${offer.theme} p-7 text-white`}
-        >
-          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full border-[20px] border-white/10" />
+              {/* Treatment Image */}
+              <div className="w-16 h-16 md:w-20 md:h-20 bg-[#EAF5EF] rounded-2xl flex items-center justify-center mb-5 group-hover:bg-[#C6F367] transition duration-300">
 
-          <div className="relative z-10 flex items-center justify-between">
-            <div>
-              <span className="rounded-full bg-[#C6F367] px-3 py-1 text-[10px] font-bold tracking-widest text-[#102719]">
-                {offer.tag}
-              </span>
+                <img
+                  src={treatment.image}
+                  alt={treatment.name}
+                  className="w-10 h-10 md:w-12 md:h-12 object-contain"
+                />
 
-              <h2 className="mt-5 text-3xl font-bold">
-                {offer.title}
-                <br />
-                {offer.secondTitle}
-              </h2>
+              </div>
 
-              <p className="mt-3 text-sm text-white/75">
-                {offer.description}
+              {/* Treatment Name */}
+              <h3 className="text-base md:text-lg font-bold text-[#102D22] group-hover:text-[#087F6C] transition">
+                {treatment.name}
+              </h3>
+
+              {/* Description */}
+              <p className="text-xs md:text-sm text-gray-500 mt-2 leading-relaxed">
+                {treatment.description}
               </p>
 
-              <Link
-                to={
-                  offer.title === "Specialist"
-                    ? "/doctors"
-                    : "/appointment"
-                }
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#C6F367] px-5 py-3 text-sm font-bold text-[#102719]"
-              >
-                {offer.button}
-                <ArrowRight size={16} />
-              </Link>
-            </div>
+              {/* Arrow */}
+              <div className="mt-5 text-[#087F6C] text-sm font-semibold flex items-center gap-2">
+                Select Treatment
+                <span className="group-hover:translate-x-1 transition">
+                  →
+                </span>
+              </div>
 
-            <div className="ml-2 flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-white/10">
-              <OfferIcon
-                size={48}
-                strokeWidth={1.4}
-                className="text-[#C6F367]"
-              />
-            </div>
-          </div>
+            </button>
+          ))}
+
         </div>
 
-        {/* Slider Controls */}
-        <div className="mt-5 flex items-center justify-between">
-          <div className="flex gap-2">
-            {offers.map((_, index) => (
-              <button
-                key={index}
-                type="button"
-                onClick={() => setActiveOffer(index)}
-                aria-label={`Show offer ${index + 1}`}
-                className={`h-2 rounded-full transition-all ${
-                  activeOffer === index
-                    ? "w-7 bg-[#087F6C]"
-                    : "w-2 bg-gray-300"
-                }`}
-              />
-            ))}
+      </div>
+
+      {/* Bottom Information */}
+      <div className="max-w-5xl mx-auto px-5 mt-14">
+
+        <div className="bg-[#102D22] rounded-3xl p-7 md:p-10 text-center">
+
+          <div className="w-14 h-14 rounded-2xl bg-[#C6F367] flex items-center justify-center mx-auto mb-5">
+            <CheckCircle2 size={28} className="text-[#102D22]" />
           </div>
 
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={previousOffer}
-              aria-label="Previous offer"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-[#102719] transition hover:bg-[#EAF5EF]"
-            >
-              <ChevronLeft size={19} />
-            </button>
+          <h2 className="text-2xl md:text-3xl font-bold text-white">
+            Your Health Comes First
+          </h2>
 
-            <button
-              type="button"
-              onClick={nextOffer}
-              aria-label="Next offer"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-[#102719] transition hover:bg-[#EAF5EF]"
-            >
-              <ChevronRight size={19} />
-            </button>
-          </div>
+          <p className="text-white/65 mt-3 max-w-xl mx-auto text-sm md:text-base leading-relaxed">
+            Choose a treatment category to explore qualified doctors
+            and find the right care for your health needs.
+          </p>
+
         </div>
-      </section>
-    </main>
+
+      </div>
+
+    </div>
   );
 }

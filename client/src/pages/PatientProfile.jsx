@@ -14,11 +14,12 @@ import {
   ArrowLeft,
   Activity,
   X,
-  User,
-  AlertCircle,
   CheckCircle2,
-  BriefcaseMedical,
-  Plus,
+  User,
+  PhoneCall,
+  FileText,
+  Stethoscope,
+  AlertCircle,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -31,52 +32,52 @@ const initialProfile = {
   bloodGroup: "",
   address: "",
   emergencyContact: "",
-  medicalInfo: "",
   allergies: "",
+  medicalInfo: "",
   image: "",
 };
 
 export default function PatientProfile() {
   const [profile, setProfile] = useState(initialProfile);
   const [originalProfile, setOriginalProfile] = useState(initialProfile);
-  const [editing, setEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState("success");
 
   useEffect(() => {
     try {
       const savedProfile = localStorage.getItem("patientProfile");
-      const savedUser = localStorage.getItem("caresync_user");
+      const loggedUser = localStorage.getItem("caresync_user");
 
-      const user = savedUser ? JSON.parse(savedUser) : {};
+      let userData = {};
 
-      const loaded = savedProfile
-        ? {
-            ...initialProfile,
-            ...JSON.parse(savedProfile),
-          }
-        : {
-            ...initialProfile,
-          };
+      if (loggedUser) {
+        userData = JSON.parse(loggedUser);
+      }
 
-      loaded.name = loaded.name || user.name || "";
-      loaded.email = loaded.email || user.email || "";
+      if (savedProfile) {
+        const parsed = JSON.parse(savedProfile);
 
-      setProfile(loaded);
-      setOriginalProfile(loaded);
+        const updatedProfile = {
+          ...initialProfile,
+          ...parsed,
+        };
+
+        setProfile(updatedProfile);
+        setOriginalProfile(updatedProfile);
+      } else {
+        const updatedProfile = {
+          ...initialProfile,
+          name: userData.name || "",
+          email: userData.email || "",
+        };
+
+        setProfile(updatedProfile);
+        setOriginalProfile(updatedProfile);
+      }
     } catch (error) {
-      console.error("Profile loading error:", error);
+      console.error("Unable to load patient profile:", error);
     }
   }, []);
-
-  const showMessage = (text, type = "success") => {
-    setMessage(text);
-    setMessageType(type);
-
-    setTimeout(() => {
-      setMessage("");
-    }, 4000);
-  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -93,12 +94,12 @@ export default function PatientProfile() {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      showMessage("Please select a valid image.", "error");
+      setMessage("Please select a valid image.");
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      showMessage("Image must be smaller than 2 MB.", "error");
+      setMessage("Image size should be less than 2 MB.");
       return;
     }
 
@@ -109,25 +110,42 @@ export default function PatientProfile() {
         ...prev,
         image: reader.result,
       }));
-    };
-
-    reader.onerror = () => {
-      showMessage("Unable to upload image.", "error");
+      setMessage("");
     };
 
     reader.readAsDataURL(file);
+  };
+
+  const handleEdit = () => {
+    setOriginalProfile(profile);
+    setIsEditing(true);
+    setMessage("");
+  };
+
+  const handleCancel = () => {
+    setProfile(originalProfile);
+    setIsEditing(false);
+    setMessage("");
   };
 
   const handleSave = (e) => {
     e.preventDefault();
 
     if (!profile.name.trim()) {
-      showMessage("Please enter your full name.", "error");
+      setMessage("Please enter your full name.");
       return;
     }
 
-    if (!profile.email.trim()) {
-      showMessage("Please enter your email address.", "error");
+    if (profile.phone && !/^[0-9]{10}$/.test(profile.phone)) {
+      setMessage("Please enter a valid 10-digit phone number.");
+      return;
+    }
+
+    if (
+      profile.email &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)
+    ) {
+      setMessage("Please enter a valid email address.");
       return;
     }
 
@@ -135,538 +153,614 @@ export default function PatientProfile() {
       localStorage.setItem("patientProfile", JSON.stringify(profile));
 
       setOriginalProfile(profile);
-      setEditing(false);
-
-      showMessage("Your profile has been updated successfully!");
+      setIsEditing(false);
+      setMessage("Profile updated successfully!");
     } catch (error) {
-      console.error("Profile saving error:", error);
-      showMessage("Unable to save profile. Please try again.", "error");
+      console.error("Unable to save profile:", error);
+      setMessage("Unable to save profile. Please try again.");
     }
   };
 
-  const handleCancel = () => {
-    setProfile(originalProfile);
-    setEditing(false);
-    setMessage("");
+  const calculateAge = (dob) => {
+    if (!dob) return "";
+
+    const birthDate = new Date(dob);
+    const today = new Date();
+
+    let age = today.getFullYear() - birthDate.getFullYear();
+
+    const monthDifference = today.getMonth() - birthDate.getMonth();
+
+    if (
+      monthDifference < 0 ||
+      (monthDifference === 0 &&
+        today.getDate() < birthDate.getDate())
+    ) {
+      age--;
+    }
+
+    return age >= 0 ? age : "";
   };
 
   const inputClass =
-    "w-full rounded-xl border border-[#E5EBE7] bg-[#FAFCFA] px-4 py-3.5 text-sm text-[#102D22] outline-none transition-all duration-300 placeholder:text-gray-400 focus:border-[#087F6C] focus:bg-white focus:ring-4 focus:ring-[#087F6C]/10 disabled:cursor-not-allowed disabled:bg-[#F4F7F4] disabled:text-gray-500";
+    "w-full bg-[#F8FAF9] border border-[#E3EAE5] rounded-xl px-4 py-3.5 text-sm text-[#102D22] outline-none transition focus:border-[#087F6C] focus:ring-2 focus:ring-[#087F6C]/10 disabled:bg-[#F5F6F8] disabled:text-gray-600";
 
   const labelClass =
-    "mb-2.5 block text-sm font-semibold text-[#183B30]";
+    "block text-sm font-semibold text-[#102D22] mb-2";
 
-  const sectionClass =
-    "rounded-[26px] border border-[#E8EEE9] bg-white p-6 shadow-[0_8px_35px_rgba(16,45,34,0.035)] sm:p-8";
+  const SectionHeading = ({ icon: Icon, title, subtitle }) => (
+    <div className="flex items-center gap-3 mb-6">
+      <div className="w-11 h-11 rounded-xl bg-[#EAF5EF] flex items-center justify-center">
+        <Icon size={21} className="text-[#087F6C]" />
+      </div>
 
-  const iconBox =
-    "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EAF5EF] text-[#087F6C]";
+      <div>
+        <h3 className="text-lg font-bold text-[#102D22]">
+          {title}
+        </h3>
+
+        <p className="text-xs text-gray-400 mt-1">
+          {subtitle}
+        </p>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-[#F5F8F6] pb-20">
+    <div className="min-h-screen bg-[#F5F6F8] pt-28 pb-16">
 
-      {/* Top Banner */}
-      <div className="relative overflow-hidden bg-[#103D34] px-5 py-12 sm:px-10 sm:py-16">
+      <div className="max-w-6xl mx-auto px-5 md:px-8">
 
-        <div className="absolute -right-20 -top-32 h-80 w-80 rounded-full border-[45px] border-white/5" />
-        <div className="absolute -bottom-40 right-1/3 h-80 w-80 rounded-full border-[50px] border-[#C6F367]/10" />
+        {/* BREADCRUMB */}
+        <div className="flex items-center gap-2 text-sm text-gray-500 mb-7">
+          <Link
+            to="/"
+            className="hover:text-[#087F6C] transition"
+          >
+            Home
+          </Link>
 
-        <div className="relative mx-auto max-w-7xl">
+          <span>/</span>
+
+          <span className="text-[#087F6C] font-semibold">
+            Patient Profile
+          </span>
+        </div>
+
+        {/* PAGE TITLE */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+
+          <div>
+            <p className="text-xs font-bold tracking-[3px] uppercase text-[#087F6C] mb-3">
+              MY ACCOUNT
+            </p>
+
+            <h1 className="text-3xl md:text-4xl font-bold text-[#102D22]">
+              Patient Profile
+            </h1>
+
+            <p className="text-gray-500 mt-2 text-sm">
+              Manage your personal information and health details.
+            </p>
+          </div>
 
           <Link
             to="/"
-            className="mb-8 inline-flex items-center gap-2 text-sm text-white/70 transition hover:text-[#C6F367]"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#087F6C] hover:text-[#102D22]"
           >
             <ArrowLeft size={17} />
             Back to Home
           </Link>
 
-          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+        </div>
 
-            <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#C6F367]/30 bg-[#C6F367]/10 px-4 py-2 text-xs font-semibold uppercase tracking-[2px] text-[#C6F367]">
-                <ShieldCheck size={15} />
-                Patient Dashboard
+        {/* PROFILE HERO */}
+        <div className="relative bg-[#102D22] rounded-[28px] overflow-hidden mb-8">
+
+          <div className="absolute -right-20 -top-28 w-80 h-80 rounded-full bg-[#087F6C]/30 blur-3xl" />
+
+          <div className="absolute right-20 bottom-0 w-48 h-48 rounded-full bg-[#C6F367]/10 blur-3xl" />
+
+          <div className="relative z-10 p-6 md:p-10">
+
+            <div className="flex flex-col md:flex-row md:items-center gap-7">
+
+              {/* PROFILE IMAGE */}
+              <div className="relative w-fit">
+
+                <div className="w-32 h-32 md:w-36 md:h-36 rounded-full border-[5px] border-[#C6F367] bg-[#EAF5EF] overflow-hidden flex items-center justify-center">
+
+                  {profile.image ? (
+                    <img
+                      src={profile.image}
+                      alt="Patient"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <UserRound
+                      size={65}
+                      className="text-[#087F6C]"
+                    />
+                  )}
+
+                </div>
+
+                {isEditing && (
+                  <label className="absolute bottom-1 right-1 w-11 h-11 rounded-full bg-[#C6F367] flex items-center justify-center cursor-pointer shadow-lg hover:scale-105 transition">
+
+                    <Camera
+                      size={20}
+                      className="text-[#102D22]"
+                    />
+
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="hidden"
+                    />
+
+                  </label>
+                )}
+
               </div>
 
-              <h1 className="text-3xl font-bold tracking-tight text-white sm:text-5xl">
-                My <span className="text-[#C6F367]">Profile</span>
-              </h1>
+              {/* PROFILE INFORMATION */}
+              <div className="flex-1">
 
-              <p className="mt-3 max-w-lg text-sm leading-7 text-white/65 sm:text-base">
-                Manage your personal details, health information and
-                preferences in one place.
-              </p>
+                <div className="flex flex-wrap items-center gap-3 mb-3">
+
+                  <span className="bg-[#C6F367] text-[#102D22] text-xs font-bold px-3 py-1.5 rounded-full">
+                    PATIENT ACCOUNT
+                  </span>
+
+                  <span className="flex items-center gap-1.5 text-xs text-green-200">
+                    <ShieldCheck size={15} />
+                    Your Health Profile
+                  </span>
+
+                </div>
+
+                <h2 className="text-2xl md:text-3xl font-bold text-white">
+                  {profile.name || "Your Name"}
+                </h2>
+
+                <p className="text-gray-300 text-sm mt-2">
+                  {profile.email || "Add your email address"}
+                </p>
+
+                <div className="flex flex-wrap gap-5 mt-5">
+
+                  <div className="flex items-center gap-2 text-sm text-gray-300">
+                    <CalendarDays
+                      size={16}
+                      className="text-[#C6F367]"
+                    />
+
+                    {profile.dob
+                      ? `${calculateAge(profile.dob)} years old`
+                      : "Age not added"}
+                  </div>
+
+                  <div className="flex items-center gap-2 text-sm text-gray-300">
+                    <Droplets
+                      size={16}
+                      className="text-[#C6F367]"
+                    />
+
+                    {profile.bloodGroup || "Blood group not added"}
+                  </div>
+
+                </div>
+
+              </div>
+
+              {/* EDIT BUTTON */}
+              {!isEditing && (
+                <button
+                  onClick={handleEdit}
+                  className="inline-flex items-center justify-center gap-2 bg-[#C6F367] text-[#102D22] px-6 py-3.5 rounded-xl font-bold text-sm hover:bg-white transition"
+                >
+                  <Pencil size={17} />
+                  Edit Profile
+                </button>
+              )}
+
             </div>
 
-            {!editing ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(true);
-                  setMessage("");
-                }}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#C6F367] px-6 py-3.5 text-sm font-bold text-[#102D22] shadow-lg transition hover:-translate-y-1 hover:bg-[#D3FF83]"
-              >
-                <Pencil size={17} />
-                Edit Profile
-              </button>
-            ) : (
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
-                >
-                  <X size={17} />
-                  Cancel
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#C6F367] px-5 py-3.5 text-sm font-bold text-[#102D22] transition hover:bg-[#D3FF83]"
-                >
-                  <Save size={17} />
-                  Save
-                </button>
-              </div>
-            )}
-
           </div>
+
         </div>
-      </div>
 
-      {/* Main Content */}
-      <main className="mx-auto -mt-5 max-w-7xl px-4 sm:px-8">
-
-        {/* Notification */}
+        {/* SUCCESS / ERROR MESSAGE */}
         {message && (
           <div
-            className={`mb-6 flex items-center gap-3 rounded-xl border px-5 py-4 text-sm font-semibold shadow-sm ${
-              messageType === "success"
-                ? "border-[#C6F367] bg-[#F3FAE9] text-[#176044]"
-                : "border-red-200 bg-red-50 text-red-600"
+            className={`mb-6 p-4 rounded-xl flex items-center gap-3 text-sm font-medium ${
+              message.includes("successfully")
+                ? "bg-[#EAF5EF] text-[#087F6C]"
+                : "bg-red-50 text-red-600"
             }`}
           >
-            {messageType === "success" ? (
+            {message.includes("successfully") ? (
               <CheckCircle2 size={19} />
             ) : (
               <AlertCircle size={19} />
             )}
+
             {message}
           </div>
         )}
 
         <form onSubmit={handleSave}>
 
-          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
+          {/* PERSONAL INFORMATION */}
+          <div className="bg-white rounded-[25px] p-6 md:p-8 border border-gray-100 shadow-sm mb-6">
 
-            {/* Profile Sidebar */}
-            <aside className="space-y-6 lg:col-span-4">
+            <SectionHeading
+              icon={User}
+              title="Personal Information"
+              subtitle="Your basic personal details"
+            />
 
-              {/* Profile Card */}
-              <div className="overflow-hidden rounded-[26px] border border-[#E8EEE9] bg-white shadow-[0_8px_35px_rgba(16,45,34,0.04)]">
+            <div className="grid md:grid-cols-2 gap-5">
 
-                <div className="h-24 bg-gradient-to-r from-[#103D34] to-[#087F6C]" />
+              <div>
+                <label className={labelClass}>
+                  Full Name
+                </label>
 
-                <div className="px-6 pb-7">
-
-                  <div className="-mt-16 flex justify-center">
-
-                    <div className="relative">
-
-                      <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-[5px] border-white bg-[#EAF5EF] shadow-lg">
-
-                        {profile.image ? (
-                          <img
-                            src={profile.image}
-                            alt="Patient"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <UserRound
-                            size={58}
-                            strokeWidth={1.4}
-                            className="text-[#087F6C]"
-                          />
-                        )}
-
-                      </div>
-
-                      {editing && (
-                        <label className="absolute bottom-1 right-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-4 border-white bg-[#C6F367] text-[#102D22] shadow-md transition hover:scale-110">
-                          <Camera size={17} />
-
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleImageChange}
-                            className="hidden"
-                          />
-                        </label>
-                      )}
-
-                    </div>
-                  </div>
-
-                  <div className="mt-5 text-center">
-
-                    <h2 className="text-xl font-bold text-[#102D22]">
-                      {profile.name || "Patient Name"}
-                    </h2>
-
-                    <p className="mt-1 text-sm text-gray-400">
-                      {profile.email || "Add your email address"}
-                    </p>
-
-                    <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#EAF5EF] px-4 py-2 text-xs font-bold text-[#087F6C]">
-                      <ShieldCheck size={15} />
-                      Verified Patient
-                    </div>
-
-                  </div>
-
-                  <div className="my-7 border-t border-[#EDF1ED]" />
-
-                  <h3 className="mb-5 text-xs font-bold uppercase tracking-[1.5px] text-gray-400">
-                    Personal Overview
-                  </h3>
-
-                  <div className="space-y-5">
-
-                    <div className="flex items-center gap-4">
-                      <div className={iconBox}>
-                        <Phone size={19} />
-                      </div>
-
-                      <div className="min-w-0">
-                        <p className="text-xs text-gray-400">Phone Number</p>
-                        <p className="mt-1 break-all text-sm font-semibold text-[#102D22]">
-                          {profile.phone || "Not added"}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <div className={iconBox}>
-                        <CalendarDays size={19} />
-                      </div>
-
-                      <div>
-                        <p className="text-xs text-gray-400">Date of Birth</p>
-                        <p className="mt-1 text-sm font-semibold text-[#102D22]">
-                          {profile.dob || "Not added"}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <div className={iconBox}>
-                        <Droplets size={19} />
-                      </div>
-
-                      <div>
-                        <p className="text-xs text-gray-400">Blood Group</p>
-                        <p className="mt-1 text-sm font-semibold text-[#102D22]">
-                          {profile.bloodGroup || "Not added"}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <div className={iconBox}>
-                        <MapPin size={19} />
-                      </div>
-
-                      <div className="min-w-0">
-                        <p className="text-xs text-gray-400">Address</p>
-                        <p className="mt-1 break-words text-sm font-semibold text-[#102D22]">
-                          {profile.address || "Not added"}
-                        </p>
-                      </div>
-                    </div>
-
-                  </div>
-                </div>
+                <input
+                  type="text"
+                  name="name"
+                  value={profile.name}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                  placeholder="Enter your full name"
+                  className={inputClass}
+                />
               </div>
 
-              {/* Health Reminder */}
-              <div className="relative overflow-hidden rounded-[26px] bg-[#103D34] p-7 text-white">
-
-                <div className="absolute -right-12 -top-12 h-36 w-36 rounded-full border-[25px] border-white/5" />
+              <div>
+                <label className={labelClass}>
+                  Email Address
+                </label>
 
                 <div className="relative">
+                  <Mail
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#087F6C]"
+                  />
 
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#C6F367] text-[#102D22]">
-                    <HeartPulse size={24} />
-                  </div>
-
-                  <h3 className="text-lg font-bold">
-                    Your Health Matters
-                  </h3>
-
-                  <p className="mt-3 text-sm leading-7 text-white/65">
-                    Keep your medical information up to date to help doctors
-                    provide better and more personalized care.
-                  </p>
-
-                  <div className="mt-6 flex items-center gap-2 text-xs font-semibold text-[#C6F367]">
-                    <ShieldCheck size={16} />
-                    Your health information is important
-                  </div>
-
+                  <input
+                    type="email"
+                    name="email"
+                    value={profile.email}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                    placeholder="Enter your email"
+                    className={`${inputClass} pl-11`}
+                  />
                 </div>
               </div>
 
-            </aside>
+              <div>
+                <label className={labelClass}>
+                  Phone Number
+                </label>
 
-            {/* Details Section */}
-            <div className="space-y-7 lg:col-span-8">
+                <div className="relative">
+                  <Phone
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#087F6C]"
+                  />
 
-              {/* Personal Information */}
-              <section className={sectionClass}>
-
-                <div className="mb-8 flex items-center gap-4">
-
-                  <div className={iconBox}>
-                    <User size={22} />
-                  </div>
-
-                  <div>
-                    <h2 className="text-xl font-bold text-[#102D22]">
-                      Personal Information
-                    </h2>
-                    <p className="mt-1 text-sm text-gray-400">
-                      Your basic personal details
-                    </p>
-                  </div>
-
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={profile.phone}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                    maxLength={10}
+                    placeholder="10-digit mobile number"
+                    className={`${inputClass} pl-11`}
+                  />
                 </div>
+              </div>
 
-                <div className="grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2">
+              <div>
+                <label className={labelClass}>
+                  Date of Birth
+                </label>
 
-                  <div>
-                    <label className={labelClass}>Full Name *</label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={profile.name}
-                      onChange={handleChange}
-                      placeholder="Enter your full name"
-                      disabled={!editing}
-                      className={inputClass}
-                    />
-                  </div>
+                <div className="relative">
+                  <CalendarDays
+                    size={18}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#087F6C]"
+                  />
 
-                  <div>
-                    <label className={labelClass}>Email Address *</label>
-                    <div className="relative">
-                      <Mail
-                        size={17}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-[#087F6C]"
-                      />
-                      <input
-                        type="email"
-                        name="email"
-                        value={profile.email}
-                        onChange={handleChange}
-                        placeholder="Enter your email"
-                        disabled={!editing}
-                        className={`${inputClass} pl-11`}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>Phone Number</label>
-                    <div className="relative">
-                      <Phone
-                        size={17}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-[#087F6C]"
-                      />
-                      <input
-                        type="tel"
-                        name="phone"
-                        value={profile.phone}
-                        onChange={handleChange}
-                        placeholder="Enter phone number"
-                        disabled={!editing}
-                        className={`${inputClass} pl-11`}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>Date of Birth</label>
-                    <input
-                      type="date"
-                      name="dob"
-                      value={profile.dob}
-                      onChange={handleChange}
-                      disabled={!editing}
-                      className={inputClass}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>Gender</label>
-                    <select
-                      name="gender"
-                      value={profile.gender}
-                      onChange={handleChange}
-                      disabled={!editing}
-                      className={inputClass}
-                    >
-                      <option value="">Select Gender</option>
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                      <option value="Other">Other</option>
-                      <option value="Prefer not to say">
-                        Prefer not to say
-                      </option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>Blood Group</label>
-                    <select
-                      name="bloodGroup"
-                      value={profile.bloodGroup}
-                      onChange={handleChange}
-                      disabled={!editing}
-                      className={inputClass}
-                    >
-                      <option value="">Select Blood Group</option>
-                      {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
-                        (group) => (
-                          <option key={group} value={group}>
-                            {group}
-                          </option>
-                        )
-                      )}
-                    </select>
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className={labelClass}>Address</label>
-                    <div className="relative">
-                      <MapPin
-                        size={17}
-                        className="absolute left-4 top-4 text-[#087F6C]"
-                      />
-                      <textarea
-                        name="address"
-                        value={profile.address}
-                        onChange={handleChange}
-                        placeholder="Enter your complete address"
-                        rows="3"
-                        disabled={!editing}
-                        className={`${inputClass} resize-none pl-11`}
-                      />
-                    </div>
-                  </div>
-
+                  <input
+                    type="date"
+                    name="dob"
+                    value={profile.dob}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                    max={new Date().toISOString().split("T")[0]}
+                    className={`${inputClass} pl-11`}
+                  />
                 </div>
-              </section>
+              </div>
 
-              {/* Medical Information */}
-              <section className={sectionClass}>
+              <div>
+                <label className={labelClass}>
+                  Gender
+                </label>
 
-                <div className="mb-8 flex items-center gap-4">
+                <select
+                  name="gender"
+                  value={profile.gender}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                  className={inputClass}
+                >
+                  <option value="">Select Gender</option>
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Other">Other</option>
+                  <option value="Prefer not to say">
+                    Prefer not to say
+                  </option>
+                </select>
+              </div>
 
-                  <div className={iconBox}>
-                    <BriefcaseMedical size={22} />
-                  </div>
+              <div>
+                <label className={labelClass}>
+                  Blood Group
+                </label>
 
-                  <div>
-                    <h2 className="text-xl font-bold text-[#102D22]">
-                      Medical Information
-                    </h2>
-                    <p className="mt-1 text-sm text-gray-400">
-                      Your health and medical details
-                    </p>
-                  </div>
-
-                </div>
-
-                <div className="space-y-6">
-
-                  <div>
-                    <label className={labelClass}>
-                      Emergency Contact Number
-                    </label>
-                    <input
-                      type="tel"
-                      name="emergencyContact"
-                      value={profile.emergencyContact}
-                      onChange={handleChange}
-                      placeholder="Enter emergency contact number"
-                      disabled={!editing}
-                      className={inputClass}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>
-                      Existing Medical Conditions
-                    </label>
-                    <textarea
-                      name="medicalInfo"
-                      value={profile.medicalInfo}
-                      onChange={handleChange}
-                      placeholder="Mention any existing medical conditions..."
-                      rows="4"
-                      disabled={!editing}
-                      className={`${inputClass} resize-none`}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>
-                      Allergies
-                    </label>
-                    <textarea
-                      name="allergies"
-                      value={profile.allergies}
-                      onChange={handleChange}
-                      placeholder="Mention any known allergies..."
-                      rows="3"
-                      disabled={!editing}
-                      className={`${inputClass} resize-none`}
-                    />
-                  </div>
-
-                </div>
-              </section>
-
-              {/* Save Buttons */}
-              {editing && (
-                <div className="flex flex-col justify-end gap-3 sm:flex-row">
-
-                  <button
-                    type="button"
-                    onClick={handleCancel}
-                    className="rounded-xl border border-[#E1EAE3] bg-white px-7 py-3.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
-                  >
-                    Cancel
-                  </button>
-
-                  <button
-                    type="submit"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#087F6C] px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#087F6C]/15 transition hover:-translate-y-1 hover:bg-[#065F50]"
-                  >
-                    <Save size={18} />
-                    Save Changes
-                  </button>
-
-                </div>
-              )}
+                <select
+                  name="bloodGroup"
+                  value={profile.bloodGroup}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                  className={inputClass}
+                >
+                  <option value="">Select Blood Group</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
 
             </div>
+
+            {/* ADDRESS */}
+            <div className="mt-5">
+
+              <label className={labelClass}>
+                Residential Address
+              </label>
+
+              <div className="relative">
+
+                <MapPin
+                  size={18}
+                  className="absolute left-4 top-4 text-[#087F6C]"
+                />
+
+                <textarea
+                  name="address"
+                  value={profile.address}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                  rows="3"
+                  placeholder="Enter your complete address"
+                  className={`${inputClass} pl-11 resize-none`}
+                />
+
+              </div>
+
+            </div>
+
           </div>
+
+          {/* HEALTH INFORMATION */}
+          <div className="bg-white rounded-[25px] p-6 md:p-8 border border-gray-100 shadow-sm mb-6">
+
+            <SectionHeading
+              icon={HeartPulse}
+              title="Health Information"
+              subtitle="Important health-related information"
+            />
+
+            <div className="grid md:grid-cols-2 gap-5">
+
+              <div>
+                <label className={labelClass}>
+                  Allergies
+                </label>
+
+                <textarea
+                  name="allergies"
+                  value={profile.allergies}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                  rows="4"
+                  placeholder="Mention any known allergies"
+                  className={`${inputClass} resize-none`}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>
+                  Medical History
+                </label>
+
+                <textarea
+                  name="medicalInfo"
+                  value={profile.medicalInfo}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                  rows="4"
+                  placeholder="Mention previous medical conditions or important health information"
+                  className={`${inputClass} resize-none`}
+                />
+              </div>
+
+            </div>
+
+          </div>
+
+          {/* EMERGENCY CONTACT */}
+          <div className="bg-white rounded-[25px] p-6 md:p-8 border border-gray-100 shadow-sm mb-6">
+
+            <SectionHeading
+              icon={PhoneCall}
+              title="Emergency Contact"
+              subtitle="Contact details for emergency situations"
+            />
+
+            <div>
+
+              <label className={labelClass}>
+                Emergency Contact Number
+              </label>
+
+              <div className="relative">
+
+                <PhoneCall
+                  size={18}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-[#087F6C]"
+                />
+
+                <input
+                  type="tel"
+                  name="emergencyContact"
+                  value={profile.emergencyContact}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                  maxLength={10}
+                  placeholder="Enter emergency contact number"
+                  className={`${inputClass} pl-11`}
+                />
+
+              </div>
+
+            </div>
+
+          </div>
+
+          {/* HEALTH PROFILE SUMMARY */}
+          <div className="grid sm:grid-cols-3 gap-4 mb-8">
+
+            <div className="bg-[#EAF5EF] rounded-2xl p-5">
+              <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center mb-4">
+                <Activity
+                  size={20}
+                  className="text-[#087F6C]"
+                />
+              </div>
+
+              <p className="text-xs text-gray-500">
+                Profile Information
+              </p>
+
+              <h3 className="text-lg font-bold text-[#102D22] mt-1">
+                {profile.name ? "Added" : "Pending"}
+              </h3>
+            </div>
+
+            <div className="bg-[#EAF5EF] rounded-2xl p-5">
+              <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center mb-4">
+                <ShieldCheck
+                  size={20}
+                  className="text-[#087F6C]"
+                />
+              </div>
+
+              <p className="text-xs text-gray-500">
+                Contact Details
+              </p>
+
+              <h3 className="text-lg font-bold text-[#102D22] mt-1">
+                {profile.phone && profile.email
+                  ? "Added"
+                  : "Incomplete"}
+              </h3>
+            </div>
+
+            <div className="bg-[#EAF5EF] rounded-2xl p-5">
+              <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center mb-4">
+                <FileText
+                  size={20}
+                  className="text-[#087F6C]"
+                />
+              </div>
+
+              <p className="text-xs text-gray-500">
+                Health Details
+              </p>
+
+              <h3 className="text-lg font-bold text-[#102D22] mt-1">
+                {profile.bloodGroup || "Not Added"}
+              </h3>
+            </div>
+
+          </div>
+
+          {/* ACTION BUTTONS */}
+          {isEditing && (
+            <div className="bg-white rounded-2xl border border-gray-100 p-5 flex flex-col sm:flex-row justify-end gap-3 shadow-sm">
+
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-200 text-gray-600 font-semibold hover:bg-gray-50 transition"
+              >
+                <X size={17} />
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#102D22] text-white font-bold hover:bg-[#087F6C] transition"
+              >
+                <Save size={18} />
+                Save Changes
+              </button>
+
+            </div>
+          )}
+
         </form>
-      </main>
+
+        {/* PRIVACY NOTE */}
+        <div className="flex items-start gap-3 mt-8 p-5 rounded-2xl bg-[#EAF5EF]">
+
+          <ShieldCheck
+            size={22}
+            className="text-[#087F6C] shrink-0 mt-0.5"
+          />
+
+          <div>
+            <h4 className="font-bold text-[#102D22] text-sm">
+              Your Information Matters
+            </h4>
+
+            <p className="text-xs text-gray-500 leading-6 mt-1">
+              Keep your contact and health information up to date.
+              This demo stores your profile information in your
+              browser's local storage.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
     </div>
   );
 }
