@@ -1,69 +1,110 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+
 import {
-  Star,
-  GraduationCap,
-  BriefcaseMedical,
-  Award,
+  Phone,
   FileText,
-  ShieldCheck,
-  CreditCard,
+  BriefcaseMedical,
+  GraduationCap,
+  Star,
   CalendarDays,
   ArrowRight,
-  Stethoscope,
+  ShieldCheck,
+  MessageCircle,
   ChevronDown,
-  ChevronUp,
+  CreditCard,
   UserRound,
 } from "lucide-react";
 
-import { doctors } from "../data";
+import { doctors as existingDoctors } from "../data";
+import { readAdminList } from "../components/superadmin/adminData";
 
 export default function DoctorDetails() {
   const { id } = useParams();
 
-  const doctor = doctors.find(
-    (item) => String(item.id) === String(id)
-  );
-
   const [activeTab, setActiveTab] = useState("reviews");
   const [openFaq, setOpenFaq] = useState(0);
 
+  // Get doctors added through Super Admin
+  const adminDoctors = readAdminList("doctors") || [];
+
+  const approvedDoctors = adminDoctors.filter(
+    (doctor) =>
+      doctor.status === "Approved" ||
+      doctor.status === "Active"
+  );
+
+  // Combine existing and admin doctors
+  const allDoctors = [
+    ...existingDoctors,
+    ...approvedDoctors
+      .filter(
+        (doctor) =>
+          !existingDoctors.some(
+            (existing) =>
+              String(existing.id) === String(doctor.id)
+          )
+      )
+      .map((doctor) => ({
+        ...doctor,
+        image: doctor.profileImage || doctor.image,
+        fee: doctor.consultationFee ?? doctor.fee ?? 0,
+        experience: doctor.experience || 0,
+        specialty: doctor.specialty || doctor.category,
+        rating: doctor.rating || 5,
+        reviews: doctor.reviews || 0,
+      })),
+  ];
+
+  const doctor = allDoctors.find(
+    (item) => String(item.id) === String(id)
+  );
+
   if (!doctor) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#F5F6F8]">
-        <Stethoscope size={50} className="mb-4 text-[#087F6C]" />
+      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#F5F6F8] px-5 text-center">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#EAF5EF] text-[#087F6C]">
+          <UserRound size={38} />
+        </div>
 
-        <h2 className="text-2xl font-bold text-[#102719]">
+        <h2 className="mt-5 text-2xl font-bold text-[#102D22]">
           Doctor Not Found
         </h2>
 
+        <p className="mt-2 text-gray-500">
+          The doctor profile you are looking for is unavailable.
+        </p>
+
         <Link
           to="/doctors"
-          className="mt-5 rounded-full bg-[#087F6C] px-7 py-3 text-white"
+          className="mt-6 rounded-full bg-[#087F6C] px-6 py-3 font-semibold text-white hover:bg-[#102D22]"
         >
-          Browse Doctors
+          Back to Doctors
         </Link>
       </div>
     );
   }
 
-  const name = (doctor.name || "Doctor").replace(/^Dr\.\s*/i, "");
-  const specialty = doctor.specialty || "General Physician";
-  const fee = doctor.fee ?? 500;
-  const rating = doctor.rating ?? 4.9;
-  const reviews = doctor.reviews ?? 0;
-  const experience = doctor.experience ?? "Experienced";
+  const doctorName = doctor.name || "Doctor";
+  const specialty = doctor.specialty || doctor.category || "Healthcare Specialist";
+  const phone = doctor.phone || "";
+  const fee = doctor.fee ?? doctor.consultationFee ?? 0;
+  const experience = doctor.experience || 0;
+  const rating = doctor.rating || 5;
+  const reviews = doctor.reviews || 0;
+
   const qualification =
     doctor.qualification ||
-    doctor.qualifications ||
     "Medical Degree and Professional Training";
 
-  const registrationNo =
-    doctor.registrationNo || doctor.registration || "Not provided";
+  const registration =
+    doctor.registerNumber ||
+    doctor.registrationNumber ||
+    "Not provided";
 
   const description =
-    doctor.description ||
-    `Dr. ${name} is a dedicated ${specialty} specialist committed to providing quality healthcare and personalized treatment to every patient.`;
+    doctor.about ||
+    `${doctorName} is a dedicated ${specialty} specialist committed to providing quality healthcare and personalized treatment to every patient.`;
 
   const tabs = [
     { id: "reviews", label: "Reviews & Ratings" },
@@ -75,29 +116,33 @@ export default function DoctorDetails() {
     {
       question: "How can I book an appointment?",
       answer:
-        "Click Book Now, select your preferred date and time, and complete the appointment form.",
+        "Click the Book Now button on this profile, select your preferred appointment date and time, and complete the booking process.",
     },
     {
       question: "What is the consultation fee?",
-      answer: `The consultation fee is ₹${fee} per visit.`,
+      answer: `The consultation fee for ${doctorName} is ₹${fee} per visit.`,
     },
     {
-      question: "How much experience does this doctor have?",
-      answer: `Dr. ${name} has ${experience} of experience.`,
+      question: "Can I contact the doctor?",
+      answer: phone
+        ? `You can contact the doctor using the phone number ${phone}.`
+        : "Contact information is currently unavailable for this doctor.",
     },
     {
-      question: "Can I cancel my appointment?",
+      question: "Can I book an online consultation?",
       answer:
-        "You can check your appointment details from the Appointments section of your CareSync account.",
+        "You can check the available consultation options while booking your appointment.",
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F5F6F8] text-[#102719]">
+    <div className="min-h-screen bg-[#F5F6F8]">
 
-      {/* BREADCRUMB */}
-      <div className="mx-auto max-w-7xl px-5 pt-8 lg:px-8">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+      {/* Main Profile */}
+      <section className="mx-auto max-w-6xl px-5 pb-14 pt-8">
+
+        {/* Breadcrumb */}
+        <div className="mb-8 flex flex-wrap items-center gap-2 text-xs text-gray-500">
           <Link to="/" className="hover:text-[#087F6C]">
             Home
           </Link>
@@ -111,100 +156,103 @@ export default function DoctorDetails() {
           <span>/</span>
 
           <span className="font-semibold text-[#087F6C]">
-            Dr. {name}
+            {doctorName}
           </span>
         </div>
-      </div>
 
-      {/* DOCTOR PROFILE */}
-      <section className="mx-auto max-w-7xl px-5 py-10 lg:px-8">
+        {/* Profile Layout */}
+        <div className="grid gap-6 md:grid-cols-[160px_1fr] md:gap-6 lg:grid-cols-[160px_1fr]">
 
-        <div className="grid items-start gap-8 md:grid-cols-[220px_1fr] lg:grid-cols-[220px_1fr]">
-
-          {/* DOCTOR IMAGE */}
+          {/* Doctor Image */}
           <div>
-            <div className="overflow-hidden rounded-3xl border border-[#E3E9E5] bg-white p-2 shadow-sm">
-              {doctor.image ? (
+            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-1.5 shadow-sm">
+              {doctor.image || doctor.profileImage ? (
                 <img
-                  src={doctor.image}
-                  alt={`Dr. ${name}`}
-                  className="h-[270px] w-full rounded-2xl object-cover object-top"
+                  src={doctor.image || doctor.profileImage}
+                  alt={doctorName}
+                  className="h-[200px] w-full rounded-xl object-cover object-top"
                 />
               ) : (
-                <div className="flex h-[270px] items-center justify-center rounded-2xl bg-[#EAF5EF]">
-                  <UserRound
-                    size={75}
-                    className="text-[#087F6C]"
-                  />
+                <div className="flex h-[200px] items-center justify-center rounded-xl bg-[#EAF5EF] text-[#087F6C]">
+                  <UserRound size={65} />
                 </div>
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-center gap-2 rounded-full bg-[#EAF5EF] px-3 py-3 text-xs font-bold text-[#087F6C]">
-              <ShieldCheck size={16} />
+            <div className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#EAF5EF] px-3 py-2 text-xs font-semibold text-[#087F6C]">
+              <ShieldCheck size={15} />
               Verified Doctor
             </div>
           </div>
 
-          {/* DOCTOR INFORMATION */}
-          <div className="min-w-0">
+          {/* Doctor Information */}
+          <div>
 
-            {/* NAME */}
+            {/* Name and Specialty */}
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="font-['Syne'] text-2xl font-bold text-[#102719] md:text-3xl">
-                Dr. {name}
+              <h1 className="font-serif text-2xl font-bold text-[#102D22] md:text-3xl">
+                {doctorName}
               </h1>
 
-              <span className="rounded-full bg-[#EAF5EF] px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#087F6C]">
-                Verified
+              <span className="rounded-full bg-[#EAF5EF] px-3 py-1 text-[10px] font-bold text-[#087F6C]">
+                VERIFIED
               </span>
             </div>
 
-            <p className="mt-2 text-sm font-medium text-[#087F6C]">
+            <p className="mt-1 text-sm font-medium text-[#087F6C]">
               {specialty}
             </p>
 
-            {/* SPECIALTY TAGS */}
-            <div className="mt-4 flex flex-wrap gap-2">
-              <span className="rounded-full bg-[#087F6C] px-4 py-2 text-[10px] font-bold uppercase text-white">
+            <div className="mt-3 flex flex-wrap gap-2">
+              <span className="rounded-full bg-[#087F6C] px-3 py-1.5 text-[10px] font-bold uppercase text-white">
                 {specialty}
               </span>
 
-              <span className="rounded-full bg-[#102719] px-4 py-2 text-[10px] font-bold uppercase text-white">
+              <span className="rounded-full bg-[#102D22] px-3 py-1.5 text-[10px] font-bold uppercase text-white">
                 Professional Healthcare
               </span>
             </div>
 
-            {/* INFORMATION ROWS */}
-            <div className="mt-6 space-y-3">
+            {/* Doctor Details */}
+            <div className="mt-5 space-y-2">
 
               <InfoRow
-                icon={<FileText size={18} />}
-                text={`Registration No: ${registrationNo}`}
+                icon={<FileText size={17} />}
+                text={`Registration No: ${registration}`}
+              />
+
+              {/* Phone Number */}
+              <InfoRow
+                icon={<Phone size={17} />}
+                text={
+                  phone
+                    ? `Phone Number: ${phone}`
+                    : "Phone Number: Not provided"
+                }
               />
 
               <InfoRow
-                icon={<BriefcaseMedical size={18} />}
+                icon={<BriefcaseMedical size={17} />}
                 text={`${experience} Experience`}
               />
 
               <InfoRow
-                icon={<GraduationCap size={18} />}
+                icon={<GraduationCap size={17} />}
                 text={qualification}
               />
 
               <InfoRow
-                icon={<Star size={18} />}
-                text={`${rating} Rating  •  ${reviews} Reviews`}
+                icon={<Star size={17} />}
+                text={`${rating} Rating • ${reviews} Reviews`}
               />
 
             </div>
 
-            {/* CONSULTATION FEE */}
-            <div className="mt-6 flex items-center justify-between rounded-2xl border border-[#E3E9E5] bg-white p-4 shadow-sm">
+            {/* Consultation Fee */}
+            <div className="mt-4 flex items-center justify-between rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
               <div className="flex items-center gap-3">
-                <div className="rounded-full bg-[#EAF5EF] p-3 text-[#087F6C]">
-                  <CreditCard size={21} />
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EAF5EF] text-[#087F6C]">
+                  <CreditCard size={18} />
                 </div>
 
                 <div>
@@ -212,54 +260,60 @@ export default function DoctorDetails() {
                     Consultation Fee
                   </p>
 
-                  <h3 className="text-xl font-bold text-[#102719]">
+                  <p className="text-base font-bold text-[#102D22]">
                     ₹{fee}
-                  </h3>
+                  </p>
                 </div>
               </div>
 
-              <span className="rounded-full bg-[#F0F8E6] px-3 py-2 text-[10px] font-bold text-[#087F6C]">
+              <span className="rounded-full bg-[#EAF5EF] px-3 py-1.5 text-[10px] font-semibold text-[#087F6C]">
                 Per Visit
               </span>
             </div>
 
-            {/* BOOK NOW */}
+            {/* Book Now */}
             <Link
               to={`/appointment?doctorId=${doctor.id}`}
-              className="mt-5 inline-flex items-center gap-3 rounded-full bg-[#087F6C] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#087F6C]/20 transition duration-300 hover:-translate-y-1 hover:bg-[#065E50]"
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#087F6C] px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#102D22]"
             >
-              <CalendarDays size={17} />
+              <CalendarDays size={16} />
               Book Now
-              <ArrowRight size={17} />
+              <ArrowRight size={16} />
             </Link>
 
-            {/* BASIC INFORMATION */}
-            <div className="mt-7">
-              <h3 className="text-sm font-bold text-[#102719]">
+            {/* Basic Information */}
+            <div className="mt-5">
+              <h3 className="text-sm font-bold text-[#102D22]">
                 Basic Information
               </h3>
 
-              <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-500">
+              <p className="mt-2 max-w-3xl text-sm leading-7 text-gray-500">
                 {description}
               </p>
-            </div>
 
+              {phone && (
+                <a
+                  href={`tel:${phone}`}
+                  className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#EAF5EF] px-4 py-2 text-sm font-semibold text-[#087F6C] transition hover:bg-[#C6F367]"
+                >
+                  <Phone size={15} />
+                  Call Doctor
+                </a>
+              )}
+            </div>
           </div>
         </div>
-      </section>
 
-      {/* PROFILE TABS */}
-      <section className="mx-auto max-w-7xl px-5 pb-20 lg:px-8">
-
-        <div className="flex flex-wrap gap-3 border-b border-[#E3E9E5] pb-5">
+        {/* Tabs */}
+        <div className="mt-8 flex flex-wrap gap-2 border-b border-gray-200 pb-3">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`rounded-full px-6 py-3 text-xs font-bold transition ${
+              className={`rounded-full px-5 py-3 text-sm font-medium transition ${
                 activeTab === tab.id
                   ? "bg-[#087F6C] text-white shadow-md"
-                  : "border border-[#E3E9E5] bg-white text-[#102719] hover:border-[#087F6C] hover:text-[#087F6C]"
+                  : "border border-gray-200 bg-white text-[#102D22] hover:bg-[#EAF5EF]"
               }`}
             >
               {tab.label}
@@ -267,13 +321,14 @@ export default function DoctorDetails() {
           ))}
         </div>
 
-        {/* REVIEWS */}
-        {activeTab === "reviews" && (
-          <div className="mt-8">
+        {/* Tab Content */}
 
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        {/* Reviews */}
+        {activeTab === "reviews" && (
+          <section className="mt-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-['Syne'] text-xl font-bold">
+                <h2 className="font-serif text-lg font-bold text-[#102D22]">
                   Reviews & Ratings
                 </h2>
 
@@ -283,81 +338,55 @@ export default function DoctorDetails() {
               </div>
 
               <button
-                onClick={() =>
-                  document
-                    .getElementById("review-info")
-                    ?.scrollIntoView({ behavior: "smooth" })
-                }
-                className="rounded-full bg-[#102719] px-6 py-3 text-xs font-bold text-white hover:bg-[#087F6C]"
+                onClick={() => {
+                  alert(
+                    "Patient review submission can be connected to your backend."
+                  );
+                }}
+                className="rounded-full bg-[#102D22] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#087F6C]"
               >
                 Rate Your Doctor
               </button>
             </div>
 
-            <div className="flex min-h-[180px] flex-col items-center justify-center rounded-3xl border border-[#E3E9E5] bg-white p-8 text-center shadow-sm">
-              <div className="mb-4 rounded-full bg-[#F0F8E6] p-4 text-[#087F6C]">
-                <Star size={27} />
+            <div className="rounded-2xl border border-gray-200 bg-white px-5 py-8 text-center shadow-sm">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F1F8E9] text-[#087F6C]">
+                <Star size={23} />
               </div>
 
-              <h3 className="font-bold">
-                {reviews > 0 ? `${reviews} Patient Reviews` : "No reviews yet"}
+              <h3 className="mt-3 text-sm font-bold text-[#102D22]">
+                {reviews} Patient Reviews
               </h3>
 
-              <p className="mt-2 text-sm text-gray-500">
-                {reviews > 0
-                  ? `This doctor has a rating of ${rating} out of 5.`
-                  : `Be the first to share your experience with Dr. ${name}.`}
+              <p className="mt-2 text-xs text-gray-500">
+                This doctor has a rating of {rating} out of 5.
               </p>
             </div>
 
-            <div
-              id="review-info"
-              className="mt-5 rounded-2xl border border-[#E3E9E5] bg-white p-6"
-            >
-              <h3 className="text-sm font-bold">
+            <div className="mt-4 rounded-xl border border-gray-200 bg-white p-5">
+              <h3 className="text-sm font-bold text-[#102D22]">
                 Share Your Experience
               </h3>
 
-              <p className="mt-2 text-xs leading-6 text-gray-500">
+              <p className="mt-2 text-xs text-gray-500">
                 Patient review submission can be connected to your backend.
               </p>
             </div>
-          </div>
+          </section>
         )}
 
-        {/* DOCTORS CORNER */}
+        {/* Doctors Corner */}
         {activeTab === "corner" && (
-          <div className="mt-8 rounded-3xl border border-[#E3E9E5] bg-white p-7 shadow-sm md:p-10">
+          <section className="mt-6">
+            <h2 className="font-serif text-lg font-bold text-[#102D22]">
+              Doctors Corner
+            </h2>
 
-            <div className="flex items-center gap-3">
-              <div className="rounded-2xl bg-[#EAF5EF] p-3 text-[#087F6C]">
-                <Stethoscope size={25} />
-              </div>
+            <p className="mt-1 text-xs text-gray-500">
+              Professional information about the doctor.
+            </p>
 
-              <div>
-                <h2 className="font-['Syne'] text-xl font-bold">
-                  Doctors Corner
-                </h2>
-
-                <p className="text-xs text-gray-500">
-                  Professional profile and expertise
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-7 grid gap-5 md:grid-cols-2">
-              <CornerCard
-                icon={<BriefcaseMedical size={20} />}
-                title="Specialization"
-                value={specialty}
-              />
-
-              <CornerCard
-                icon={<Award size={20} />}
-                title="Experience"
-                value={String(experience)}
-              />
-
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
               <CornerCard
                 icon={<GraduationCap size={20} />}
                 title="Qualification"
@@ -365,105 +394,122 @@ export default function DoctorDetails() {
               />
 
               <CornerCard
+                icon={<BriefcaseMedical size={20} />}
+                title="Experience"
+                value={`${experience} Years`}
+              />
+
+              <CornerCard
                 icon={<FileText size={20} />}
                 title="Registration Number"
-                value={String(registrationNo)}
+                value={registration}
+              />
+
+              <CornerCard
+                icon={<Phone size={20} />}
+                title="Phone Number"
+                value={phone || "Not provided"}
               />
             </div>
 
-            <div className="mt-7">
-              <h3 className="text-sm font-bold">
+            <div className="mt-4 rounded-xl border border-gray-200 bg-white p-5">
+              <h3 className="text-sm font-bold text-[#102D22]">
                 About the Doctor
               </h3>
 
-              <p className="mt-3 text-sm leading-7 text-gray-500">
+              <p className="mt-2 text-sm leading-7 text-gray-500">
                 {description}
               </p>
             </div>
-          </div>
+          </section>
         )}
 
         {/* FAQ */}
         {activeTab === "faq" && (
-          <div className="mt-8 rounded-3xl border border-[#E3E9E5] bg-white p-6 shadow-sm md:p-9">
-
-            <h2 className="font-['Syne'] text-xl font-bold">
+          <section className="mt-6">
+            <h2 className="font-serif text-lg font-bold text-[#102D22]">
               Frequently Asked Questions
             </h2>
 
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-1 text-xs text-gray-500">
               Find answers to common questions.
             </p>
 
-            <div className="mt-7 space-y-3">
+            <div className="mt-5 space-y-3">
               {faqs.map((faq, index) => (
                 <div
                   key={index}
-                  className="overflow-hidden rounded-2xl border border-[#E3E9E5]"
+                  className="overflow-hidden rounded-xl border border-gray-200 bg-white"
                 >
                   <button
                     onClick={() =>
-                      setOpenFaq(openFaq === index ? -1 : index)
+                      setOpenFaq(
+                        openFaq === index ? -1 : index
+                      )
                     }
                     className="flex w-full items-center justify-between gap-4 p-5 text-left"
                   >
-                    <span className="text-sm font-semibold">
+                    <span className="text-sm font-semibold text-[#102D22]">
                       {faq.question}
                     </span>
 
-                    {openFaq === index ? (
-                      <ChevronUp
-                        size={19}
-                        className="shrink-0 text-[#087F6C]"
-                      />
-                    ) : (
-                      <ChevronDown
-                        size={19}
-                        className="shrink-0 text-gray-400"
-                      />
-                    )}
+                    <ChevronDown
+                      size={18}
+                      className={`shrink-0 text-[#087F6C] transition ${
+                        openFaq === index ? "rotate-180" : ""
+                      }`}
+                    />
                   </button>
 
                   {openFaq === index && (
-                    <div className="border-t border-[#E3E9E5] px-5 py-4 text-sm leading-7 text-gray-500">
-                      {faq.answer}
+                    <div className="border-t border-gray-100 px-5 py-4">
+                      <p className="text-sm leading-6 text-gray-500">
+                        {faq.answer}
+                      </p>
                     </div>
                   )}
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         )}
+
       </section>
     </div>
   );
 }
 
-/* INFORMATION ROW */
+
+// Reusable Information Row
 function InfoRow({ icon, text }) {
   return (
-    <div className="flex items-center gap-3 rounded-full border border-[#E3E9E5] bg-white px-4 py-3 text-xs leading-5 text-[#31594C] shadow-sm">
-      <span className="shrink-0 rounded-full bg-[#EAF5EF] p-2 text-[#087F6C]">
+    <div className="flex min-h-[44px] items-center gap-3 rounded-full border border-gray-200 bg-white px-3 py-2 shadow-sm">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF5EF] text-[#087F6C]">
         {icon}
-      </span>
+      </div>
 
-      <span>{text}</span>
+      <span className="text-xs text-gray-600">
+        {text}
+      </span>
     </div>
   );
 }
 
-/* DOCTORS CORNER CARD */
+
+// Doctors Corner Card
 function CornerCard({ icon, title, value }) {
   return (
-    <div className="flex items-start gap-4 rounded-2xl bg-[#F5F8F6] p-5">
-      <div className="rounded-xl bg-[#EAF5EF] p-3 text-[#087F6C]">
+    <div className="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-5">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EAF5EF] text-[#087F6C]">
         {icon}
       </div>
 
       <div>
-        <p className="text-xs text-gray-500">{title}</p>
+        <p className="text-xs text-gray-400">
+          {title}
+        </p>
 
-        <p className="mt-1 text-sm font-semibold text-[#102719]">
+        <p className="mt-1 text-sm font-semibold text-[#102D22]">
           {value}
         </p>
       </div>
